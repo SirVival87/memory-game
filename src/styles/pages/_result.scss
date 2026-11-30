@@ -1,3 +1,394 @@
 @use '../abstracts' as *;
 
-// Game over, Winner und Draw inkl. Konfetti.
+// Game over, Winner und Draw. Alle Werte aus Figma ("Copy as code → CSS", Frames bei 1440 × 1024).
+// Grundwerte = Code vibes, darunter die Abweichungen je Theme.
+
+$slide-in-duration: 500ms;    // Figma: "Move in" von oben, 500 ms, ease-out
+$slide-in-distance: -40;      // Start 40px weiter oben
+$result-gap: 64;              // Abstand Text → Figur → Button
+$title-gap: 8;                // Abstand Untertitel → Überschrift
+$draw-figure-gap: 8;          // Gaming, DA, Food: Waage gehört zur Textgruppe
+$text-shadow-soft: 0 px-to-rem(4) px-to-rem(4) rgb(0 0 0 / 25%);
+$figure-shadow: drop-shadow(px-to-rem(3) px-to-rem(3) px-to-rem(6) rgb(0 0 0 / 25%));
+$button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
+
+/// Weißer Rand um eine Masken-Figur: acht harte Schatten rundherum.
+/// Ein normaler border würde um das Rechteck gehen, nicht um die Form.
+@function white-outline($width) {
+  $w: px-to-rem($width);
+  $d: px-to-rem($width * 0.7);
+  @return drop-shadow($w 0 0 $color-white) drop-shadow(-$w 0 0 $color-white)
+    drop-shadow(0 $w 0 $color-white) drop-shadow(0 (-$w) 0 $color-white)
+    drop-shadow($d $d 0 $color-white) drop-shadow(-$d $d 0 $color-white)
+    drop-shadow($d (-$d) 0 $color-white) drop-shadow(-$d (-$d) 0 $color-white);
+}
+
+.result {
+  position: relative;          // Bezugspunkt für das Konfetti
+  min-height: 100vh;
+  overflow: hidden;            // Konfetti nicht über den Rand hinaus
+  background-color: var(--color-bg);
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: px-to-rem($result-gap);
+    min-height: 100vh;
+    padding-block: px-to-rem(48);
+    text-align: center;
+
+    &--slide-in {
+      animation: result-slide-in $slide-in-duration ease-out;
+    }
+  }
+
+  // Game over: Überschrift und Endstand weiter auseinander
+  &--game-over &__content {
+    gap: px-to-rem(124);
+  }
+
+  // "Final score" mit Punkte-Box
+  &__final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: px-to-rem(24);
+  }
+
+  // Untertitel und Überschrift als Gruppe
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: px-to-rem($title-gap);
+  }
+
+  &__subline {
+    font-family: var(--font-headline);
+    font-size: px-to-rem(40);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  &--game-over &__subline {
+    font-size: px-to-rem(26);
+  }
+
+  // Code vibes: grüne Schrift mit weißem Versatz und grünem Leuchten (in Figma nachgezeichnet)
+  &__headline {
+    font-family: var(--font-headline);
+    font-size: px-to-rem(188);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-result-headline);
+    text-shadow:
+      px-to-rem(-4) px-to-rem(-2) 0 $color-white,
+      px-to-rem(-7) 0 px-to-rem(8) rgb(77 213 188 / 50%);
+
+    &--draw {
+      font-size: px-to-rem(126);
+      text-transform: uppercase;
+    }
+
+    &--winner {
+      font-size: px-to-rem(60);
+      text-transform: uppercase;
+      text-shadow: none;
+    }
+
+    &--blue {
+      color: var(--color-player-blue);
+    }
+
+    &--orange {
+      color: var(--color-player-orange);
+    }
+  }
+
+  // Rahmen um Spielfigur und Waage (Rand bei DA, Karte bei Food)
+  &__figure {
+    display: flex;
+  }
+
+  // Icons als Maske, damit sie die Farbe des Themes bzw. des Gewinners bekommen
+  &__icon {
+    background-color: var(--color-result-headline);
+
+    &--scale {
+      width: px-to-rem(339);
+      height: px-to-rem(272);
+      mask: url('/img/illustrations/scale.svg') center / contain no-repeat;
+    }
+
+    &--pawn {
+      width: px-to-rem(200);
+      height: px-to-rem(250);
+      mask: url('/img/illustrations/pawn.svg') center / contain no-repeat;
+    }
+
+    &--blue {
+      background-color: var(--color-player-blue);
+    }
+
+    &--orange {
+      background-color: var(--color-player-orange);
+    }
+  }
+
+  &__trophy {
+    width: px-to-rem(288);
+    height: auto;
+    filter: drop-shadow(px-to-rem(5) px-to-rem(5) px-to-rem(10) rgb(0 0 0 / 25%));
+  }
+
+  // Konfetti über die ganze Breite am oberen Rand (nur Code vibes)
+  &__confetti {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    max-width: px-to-rem(1234);
+    transform: translateX(-50%);
+    pointer-events: none;      // Klicks gehen durch das Konfetti hindurch
+  }
+
+  // Zurück-Button: Grundform für alle Themes, Aussehen je Theme über den Modifier (Figma)
+  &__button {
+    padding: px-to-rem(12) px-to-rem(20);
+    border: none;
+    border-radius: px-to-rem(10);
+    font-family: var(--font-text);
+    font-size: px-to-rem(20);
+    font-weight: 700;
+    line-height: 1.25;
+    transition:
+      background-color $transition-fast,
+      color $transition-fast,
+      box-shadow $transition-fast;
+
+    // Hover je Theme wie in den Figma-Komponenten. Dickere Rahmen als inset-Schatten,
+    // damit der Button nicht größer wird (Figma zeichnet Rahmen nach innen).
+    &--code-vibes {
+      padding: px-to-rem(16) px-to-rem(24);
+      border: px-to-rem(1) solid var(--color-primary);
+      border-radius: 0;
+      background-color: var(--color-header);
+      color: $color-white;
+      font-family: var(--font-headline);
+      font-size: px-to-rem(24);
+
+      &:hover {
+        background-color: rgb(134 233 214 / 26%);
+        box-shadow:
+          inset 0 0 0 px-to-rem(2) var(--color-primary),
+          px-to-rem(4) px-to-rem(4) px-to-rem(6) rgb(77 213 188 / 20%);
+      }
+    }
+
+    &--gaming {
+      border: px-to-rem(2) solid var(--color-accent-text);
+      background-color: var(--color-accent);
+      color: $color-white;
+      letter-spacing: 0.04em;
+
+      &:hover {
+        background-color: rgb(237 27 118 / 14%);
+        box-shadow:
+          inset 0 0 0 px-to-rem(1) var(--color-accent-text),
+          $button-hover-shadow;
+      }
+    }
+
+    &--da-projects {
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+
+      &:hover {
+        background-color: var(--color-primary);
+        color: $color-white;
+        box-shadow: $button-hover-shadow;
+      }
+    }
+
+    // Food: im Figma-Frame steht schon die kräftige Variante, beim Hover die helle mit Rahmen
+    &--food {
+      background-color: var(--color-primary);
+      color: $color-white;
+      font-size: px-to-rem(16);
+      box-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(0 0 0 / 20%);
+
+      &:hover {
+        background-color: var(--color-primary-light);
+        box-shadow: inset 0 0 0 px-to-rem(3) var(--color-primary);
+      }
+    }
+  }
+}
+
+// Code vibes: "Draw"-Gruppe etwas weiter auseinander
+.result--code-vibes.result--draw .result__titles {
+  gap: px-to-rem(12);
+}
+
+// Gaming, DA Projects, Food: Waage direkt unter "DRAW", der Button wieder mit vollem Abstand
+.result--draw:not(.result--code-vibes) .result__figure {
+  margin-top: px-to-rem($draw-figure-gap - $result-gap);
+}
+
+// Gaming: Orbitron, Großbuchstaben, weiter Zeichenabstand
+.result--gaming {
+  &.result--game-over .result__content {
+    gap: px-to-rem(104);
+  }
+
+  .result__subline {
+    font-size: px-to-rem(28);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+  }
+
+  .result__headline {
+    font-size: px-to-rem(124);
+    font-weight: 900;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-shadow: none;
+  }
+
+  .result__headline--draw {
+    font-size: px-to-rem(128);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .result__headline--winner {
+    font-size: px-to-rem(64);
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  &.result--draw .result__content {
+    filter: drop-shadow($text-shadow-soft);
+  }
+}
+
+// DA Projects: blauer Hintergrund, weiße Schrift, Figuren mit weißem Rand
+.result--da-projects {
+  background-color: var(--color-primary);
+  color: $color-white;
+
+  &.result--game-over .result__content {
+    gap: px-to-rem(104);
+  }
+
+  &.result--game-over .result__subline {
+    font-size: px-to-rem(40);
+    font-weight: 500;
+  }
+
+  .result__headline {
+    font-size: px-to-rem(130);
+    font-weight: 800;
+    text-transform: uppercase;
+    text-shadow: $text-shadow-soft;
+  }
+
+  .result__headline--draw {
+    font-size: px-to-rem(128);
+  }
+
+  .result__headline--winner {
+    font-size: px-to-rem(80);
+    font-weight: 700;
+    color: $color-white;
+    text-transform: capitalize;
+    text-shadow: none;
+  }
+
+  .result__figure {
+    filter: white-outline(6);
+  }
+
+  &.result--draw .result__figure {
+    filter: white-outline(8);
+  }
+}
+
+// Food: Schrift Klee One, heller Hintergrund, Game over orange, Figuren auf einer Karte
+.result--food {
+  background-color: $color-light-gray;
+  color: var(--color-text);
+
+  .result__subline,
+  .result__headline {
+    font-family: 'Klee One', sans-serif;
+  }
+
+  .result__headline {
+    font-size: px-to-rem(130);
+    font-weight: 600;
+    line-height: 1.45;
+    text-transform: uppercase;
+    text-shadow: none;
+  }
+
+  .result__headline--draw {
+    font-size: px-to-rem(128);
+  }
+
+  .result__headline--winner {
+    font-size: px-to-rem(80);
+    color: var(--color-text);
+    text-transform: capitalize;
+  }
+
+  &.result--draw .result__subline {
+    font-weight: 600;
+    color: var(--color-result-headline);
+  }
+
+  .result__figure {
+    padding: px-to-rem(24) px-to-rem(30);
+    background-color: #f7e6d5;
+    filter: $figure-shadow;
+  }
+
+  .result__icon--scale {
+    width: px-to-rem(251);
+    height: px-to-rem(237);
+  }
+
+  &.result--game-over {
+    background-color: var(--color-primary);
+    color: $color-white;
+
+    .result__content {
+      gap: px-to-rem(104);
+    }
+
+    .result__subline {
+      font-size: px-to-rem(42);
+      font-weight: 600;
+    }
+
+    .result__headline {
+      color: $color-white;
+      text-shadow: $text-shadow-soft;
+    }
+  }
+}
+
+// Inhalt fährt von oben ein
+@keyframes result-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(px-to-rem($slide-in-distance));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

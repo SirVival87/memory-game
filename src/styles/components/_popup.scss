@@ -1,6 +1,11 @@
 @use '../abstracts' as *;
 
-// Dialog: Are you sure you want to quit the game? Farben aus dem aktiven Theme.
+// Dialog: Are you sure you want to quit the game? Farben aus dem aktiven Theme,
+// Buttons je Theme wie in den Figma-Komponenten (Pop up button …), inklusive Hover.
+// Dickere Rahmen beim Hover als inset-Schatten, damit die Buttons gleich groß bleiben.
+
+$popup-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
+
 .popup {
   margin: auto; // <dialog> mittig
   padding: px-to-rem(48);
@@ -29,26 +34,118 @@
   }
 
   &__button {
-    padding: px-to-rem(12) px-to-rem(24);
-    border: px-to-rem(2) solid var(--color-primary);
-    border-radius: px-to-rem(8);
-    font-size: px-to-rem(20);
+    padding: px-to-rem(12) px-to-rem(20);
+    border: none;
+    border-radius: px-to-rem(10);
+    font-size: px-to-rem(16);
     font-weight: 700;
-    transition: transform $transition-fast;
+    line-height: 1.25;
+    transition:
+      background-color $transition-fast,
+      color $transition-fast,
+      box-shadow $transition-fast;
+  }
+
+  // Code vibes: eckig, größere Schrift
+  &--code-vibes &__button {
+    padding: px-to-rem(16) px-to-rem(24);
+    border-radius: 0;
+    font-family: var(--font-headline);
+    font-size: px-to-rem(20);
+  }
+
+  &--code-vibes &__button--back {
+    background-color: #66cfbc;
+    color: $color-white;
 
     &:hover {
-      transform: scale(1.05);
+      background-color: rgb(102 207 188 / 70%);
+      box-shadow: inset 0 0 0 px-to-rem(3) #3abca4;
     }
+  }
 
-    &--back {
+  &--code-vibes &__button--exit {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    box-shadow: inset 0 0 0 px-to-rem(2) var(--color-primary);
+
+    &:hover {
+      background-color: rgb(134 233 214 / 26%);
+      box-shadow:
+        inset 0 0 0 px-to-rem(3) var(--color-primary),
+        px-to-rem(4) px-to-rem(4) px-to-rem(6) rgb(77 213 188 / 20%);
+    }
+  }
+
+  // Gaming: pink gefüllt bzw. hell mit pinkem Rahmen, beim Hover tauschen die beiden ihr Aussehen
+  &--gaming &__button--back {
+    background-color: var(--color-primary);
+    color: $color-white;
+    box-shadow: inset 0 0 0 px-to-rem(1) var(--color-accent-text);
+
+    &:hover {
+      background-color: rgb(242 199 218 / 8%);
+      color: var(--color-primary);
+      box-shadow: inset 0 0 0 px-to-rem(2) var(--color-accent-text), $popup-hover-shadow;
+    }
+  }
+
+  &--gaming &__button--exit {
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+    box-shadow: inset 0 0 0 px-to-rem(2) var(--color-accent-text);
+
+    &:hover {
       background-color: var(--color-primary);
       color: $color-white;
     }
+  }
 
-    &--exit {
-      border-color: var(--color-accent-text);
-      background-color: var(--color-accent);
-      color: var(--color-accent-text);
+  // DA Projects: hellblau bzw. rot, beim Hover dunkler
+  &--da-projects &__button--back {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    box-shadow: $popup-hover-shadow;
+
+    &:hover {
+      background-color: var(--color-primary);
+      color: $color-white;
+      box-shadow: none;
+    }
+  }
+
+  &--da-projects &__button--exit {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    box-shadow: $popup-hover-shadow;
+
+    &:hover {
+      background-color: #ed5b50;
+      box-shadow: none;
+    }
+  }
+
+  // Food: orange mit Rahmen bzw. hell mit Rahmen, beim Hover kräftig orange
+  &--food &__button--back {
+    background-color: var(--color-primary-light);
+    color: $color-white;
+    box-shadow: inset 0 0 0 px-to-rem(3) var(--color-primary);
+
+    &:hover {
+      background-color: var(--color-primary);
+      box-shadow: $popup-hover-shadow;
+    }
+  }
+
+  &--food &__button--exit {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    box-shadow: inset 0 0 0 px-to-rem(3) var(--color-primary);
+
+    &:hover {
+      background-color: var(--color-primary);
+      color: $color-white;
+      box-shadow: $popup-hover-shadow;
     }
   }
 }

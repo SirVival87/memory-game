@@ -13,5 +13,9 @@ export const CARD_MOTIF_COUNT = 18;
 
 /** Time in ms before two non-matching cards are turned back. */
 export const FLIP_DELAY = 1000;
+
 /** Number of cards that are turned over per turn. */
 export const CARDS_PER_TURN = 2;
+
+/** Time in ms the "Game over" screen is shown before the winner appears. */
+export const GAME_OVER_DELAY = 1200;

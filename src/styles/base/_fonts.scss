@@ -64,3 +64,20 @@
   font-display: swap;
   src: url('/fonts/delius-unicase-700.woff2') format('woff2');
 }
+
+// Klee One: nur auf den Result-Seiten des Food-Themes (Figma)
+@font-face {
+  font-family: 'Klee One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/klee-one-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Klee One';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/klee-one-600.woff2') format('woff2');
+}

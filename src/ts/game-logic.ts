@@ -4,7 +4,7 @@
 
 import { CARD_MOTIF_COUNT, CARDS_PER_TURN } from './constants';
 import { state } from './state';
-import type { BoardSize, Card } from './types';
+import type { BoardSize, Card, Player } from './types';
 
 /**
  * Prepares a new round with the options chosen in the settings:
@@ -178,4 +178,18 @@ export function setBoardLock(locked: boolean): void {
  */
 export function isGameOver(): boolean {
   return state.cards.every((card) => card.isMatched);
+}
+
+/**
+ * Compares the scores of both players.
+ * @returns The player with more pairs, or null for a draw.
+ */
+export function getWinner(): Player | null {
+  if (state.scores.blue === state.scores.orange) {
+    return null;
+  }
+  if (state.scores.blue > state.scores.orange) {
+    return 'blue';
+  }
+  return 'orange';
 }

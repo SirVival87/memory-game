@@ -4,7 +4,7 @@
 
 import { IMG_PATH } from '../constants';
 import { state } from '../state';
-import type { Card } from '../types';
+import type { Card, Player } from '../types';
 import { getExitDialogTemplate } from './popup-template';
 
 /** Digits of the motif number in the file name, e.g. card-07.svg. */
@@ -32,15 +32,12 @@ export function getGameTemplate(): string {
  */
 function getHeaderTemplate(): string {
   return `
-    <header class="game__header">
-      <div class="game__scores">
-        ${getScoreTemplate('orange')}
-        ${getScoreTemplate('blue')}
-      </div>
+    <header class="game__header game__header--${state.theme}">
+      ${getScoreboardTemplate()}
       <p class="game__current">
         Current player: <span class="game__player-tag" id="current-player" role="img"></span>
       </p>
-      <button class="game__exit" id="exit-button" type="button">
+      <button class="game__exit game__exit--${state.theme}" id="exit-button" type="button">
         <span class="game__exit-icon" aria-hidden="true"></span> Exit game
       </button>
     </header>
@@ -48,15 +45,31 @@ function getHeaderTemplate(): string {
 }
 
 /**
- * Returns the score of one player: pawn icon and number of found pairs.
+ * Returns the box with the scores of both players, used in the game header and on the game over screen.
+ * @param isLarge - True for the bigger version on the game over screen.
+ * @returns HTML string of the scoreboard.
+ */
+export function getScoreboardTemplate(isLarge = false): string {
+  const sizeClass = isLarge ? 'scoreboard--large' : '';
+  return `
+    <div class="scoreboard scoreboard--${state.theme} ${sizeClass}">
+      ${getScoreTemplate('orange')}
+      ${getScoreTemplate('blue')}
+    </div>
+  `;
+}
+
+/**
+ * Returns the score of one player: icon, name (only visible in the code vibes theme) and number of found pairs.
  * @param player - Player color, used for the color and the id of the number.
  * @returns HTML string of the score.
  */
-function getScoreTemplate(player: 'blue' | 'orange'): string {
+function getScoreTemplate(player: Player): string {
   return `
-    <span class="game__score game__score--${player}" aria-label="${player} score">
-      <span class="game__pawn" aria-hidden="true"></span>
-      <span id="score-${player}">0</span>
+    <span class="scoreboard__score scoreboard__score--${player}" aria-label="${player} score">
+      <span class="scoreboard__icon" aria-hidden="true"></span>
+      <span class="scoreboard__name">${player}</span>
+      <span id="score-${player}">${state.scores[player]}</span>
     </span>
   `;
 }

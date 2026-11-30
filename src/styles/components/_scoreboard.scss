@@ -1,3 +1,115 @@
 @use '../abstracts' as *;
 
-// Kopfzeile im Spiel: Punktestand, Current player, Exit game.
+// Punktestand beider Spieler: Kopfzeile im Spiel und Game-over-Screen.
+// Standard (Gaming, DA Projects, Food): weiße Box, Spielfigur und Zahl.
+// Code vibes: halbtransparente Box, Spieler-Marke, Name und Zahl, Blue zuerst.
+.scoreboard {
+  display: flex;
+  gap: px-to-rem(16);
+  padding: px-to-rem(6) px-to-rem(12);
+  border-radius: px-to-rem(6);
+  background-color: $color-white;
+  font-size: px-to-rem(24);
+  font-weight: 700;
+
+  &__score {
+    display: flex;
+    align-items: center;
+    gap: px-to-rem(4);
+
+    &--blue {
+      color: var(--color-player-blue);
+    }
+
+    &--orange {
+      color: var(--color-player-orange);
+    }
+  }
+
+  // Icon als Maske: die Form kommt aus dem SVG, die Farbe aus background-color
+  &__icon {
+    width: px-to-rem(20);
+    height: px-to-rem(24);
+    background-color: currentColor;
+    mask: url('/img/icons/pawn.svg') center / contain no-repeat;
+  }
+
+  // Name nur bei Code vibes sichtbar
+  &__name {
+    display: none;
+    text-transform: capitalize;
+  }
+
+  &--code-vibes {
+    flex-direction: row-reverse; // Blue vor Orange, wie in Figma
+    gap: px-to-rem(20);
+    padding: px-to-rem(17) px-to-rem(20);
+    border-radius: 0;
+    background-color: var(--color-header);
+    font-family: var(--font-headline);
+
+    .scoreboard__icon {
+      width: px-to-rem(22);
+      height: px-to-rem(22);
+      mask-image: url('/img/icons/player-tag.svg');
+    }
+
+    .scoreboard__name {
+      display: inline;
+    }
+  }
+
+  // Größere Version auf dem Game-over-Screen (Figma)
+  &--large {
+    gap: px-to-rem(40);
+    padding: px-to-rem(8) px-to-rem(16);
+    border-radius: px-to-rem(10);
+    font-size: px-to-rem(40);
+
+    .scoreboard__score {
+      gap: px-to-rem(8);
+    }
+
+    .scoreboard__icon {
+      width: px-to-rem(26);
+      height: px-to-rem(32);
+    }
+  }
+
+  &--large.scoreboard--da-projects,
+  &--large.scoreboard--food {
+    align-items: center;
+    min-height: px-to-rem(76);
+    padding-block: 0;
+
+    .scoreboard__icon {
+      width: px-to-rem(24);
+      height: px-to-rem(30);
+    }
+  }
+
+  &--large.scoreboard--da-projects {
+    font-size: px-to-rem(38);
+  }
+
+  &--large.scoreboard--food {
+    border-radius: 0;
+    font-family: 'Red Rose', sans-serif; // so in Figma
+  }
+
+  &--large.scoreboard--code-vibes {
+    gap: px-to-rem(32);
+    padding: px-to-rem(17) px-to-rem(20);
+    border-radius: 0;
+    font-size: px-to-rem(24);
+
+    .scoreboard__score {
+      gap: px-to-rem(4);
+    }
+
+    .scoreboard__icon {
+      width: px-to-rem(24);
+      height: px-to-rem(20);
+    }
+  }
+}

@@ -5,10 +5,12 @@
 import { getHomeTemplate } from './templates/home-template';
 import { getSettingsTemplate } from './templates/settings-template';
 import { initSettings } from './settings';
-import { prepareGame } from './game-logic';
+import { prepareGame, getWinner } from './game-logic';
 import { getGameTemplate } from './templates/game-template';
+import { getWinnerTemplate, getDrawTemplate, getGameOverTemplate } from './templates/result-template';
 import { initGame } from './game';
 import { resetState } from './state';
+import { GAME_OVER_DELAY } from './constants';
 
 const APP = document.getElementById('app');
 
@@ -70,10 +72,32 @@ function leaveGame(): void {
 }
 
 /**
- * Inserts the result page into the main container (placeholder until phase 6).
+ * Shows the game over screen with the final score, then the winner or draw after GAME_OVER_DELAY.
  */
 export function renderResult(): void {
   if (APP) {
-    APP.innerHTML = '<h1>Result</h1>';
+    APP.innerHTML = getGameOverTemplate();
+  }
+  setTimeout(renderWinner, GAME_OVER_DELAY);
+}
+
+/**
+ * Shows the winner or, if both players have the same score, the draw screen.
+ */
+function renderWinner(): void {
+  const winner = getWinner();
+  if (APP) {
+    APP.innerHTML = winner ? getWinnerTemplate(winner) : getDrawTemplate();
+  }
+  addBackToStartListener();
+}
+
+/**
+ * Leaves the result page and returns to the home page when "Back to start" is clicked.
+ */
+function addBackToStartListener(): void {
+  const backButton = document.getElementById('back-to-start');
+  if (backButton) {
+    backButton.addEventListener('click', leaveGame);
   }
 }
