@@ -15,6 +15,10 @@ $popup-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
   color: var(--color-popup-text);
   text-align: center;
 
+  @include mobile {
+    padding: px-to-rem(24);
+  }
+
   &::backdrop {
     background-color: rgb(0 0 0 / 50%);
   }
@@ -25,12 +29,22 @@ $popup-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     font-family: var(--font-headline);
     font-size: px-to-rem(32);
     font-weight: 700;
+
+    @include mobile {
+      margin-bottom: px-to-rem(24);
+      font-size: px-to-rem(24);
+    }
   }
 
   &__buttons {
     display: flex;
+    flex-wrap: wrap;              // Smartphone: Buttons untereinander, wenn sie nicht nebeneinander passen
     justify-content: center;
     gap: px-to-rem(24);
+
+    @include mobile {
+      gap: px-to-rem(12);
+    }
   }
 
   &__button {

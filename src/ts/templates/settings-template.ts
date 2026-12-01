@@ -94,7 +94,7 @@ function getBoardSizeGroupTemplate(): string {
 function getSummaryTemplate(): string {
   return `
     <div class="settings__summary">
-      <img class="settings__preview" id="settings-preview" src="${IMG_PATH}previews/code-vibes.png" alt="Preview of the selected theme">
+      <img class="settings__preview settings__preview--placeholder" id="settings-preview" src="${IMG_PATH}previews/code-vibes.png" alt="Preview of the selected theme">
       ${getBarTemplate()}
     </div>
   `;

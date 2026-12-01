@@ -6,21 +6,19 @@
 $slide-in-duration: 500ms;    // Figma: "Move in" von oben, 500 ms, ease-out
 $slide-in-distance: -40;      // Start 40px weiter oben
 $result-gap: 64;              // Abstand Text → Figur → Button
+$result-gap-mobile: 32;       // dasselbe auf dem Smartphone
 $title-gap: 8;                // Abstand Untertitel → Überschrift
 $draw-figure-gap: 8;          // Gaming, DA, Food: Waage gehört zur Textgruppe
 $text-shadow-soft: 0 px-to-rem(4) px-to-rem(4) rgb(0 0 0 / 25%);
 $figure-shadow: drop-shadow(px-to-rem(3) px-to-rem(3) px-to-rem(6) rgb(0 0 0 / 25%));
 $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
+$confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
 
-/// Weißer Rand um eine Masken-Figur: acht harte Schatten rundherum.
-/// Ein normaler border würde um das Rechteck gehen, nicht um die Form.
+/// Weißer, runder Rand um eine Masken-Figur. Ein border ginge um das Rechteck, nicht um die Form.
+/// Verweist auf einen SVG-Filter in index.html (id white-outline-<px>, vorhanden für 3, 4, 6 und 8).
+/// Schatten-Ketten (drop-shadow) wären eckig bzw. bei vielen Richtungen viel zu langsam.
 @function white-outline($width) {
-  $w: px-to-rem($width);
-  $d: px-to-rem($width * 0.7);
-  @return drop-shadow($w 0 0 $color-white) drop-shadow(-$w 0 0 $color-white)
-    drop-shadow(0 $w 0 $color-white) drop-shadow(0 (-$w) 0 $color-white)
-    drop-shadow($d $d 0 $color-white) drop-shadow(-$d $d 0 $color-white)
-    drop-shadow($d (-$d) 0 $color-white) drop-shadow(-$d (-$d) 0 $color-white);
+  @return url('#white-outline-#{$width}');
 }
 
 .result {
@@ -79,7 +77,7 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   // Code vibes: grüne Schrift mit weißem Versatz und grünem Leuchten (in Figma nachgezeichnet)
   &__headline {
     font-family: var(--font-headline);
-    font-size: px-to-rem(188);
+    font-size: fluid(188);
     font-weight: 700;
     line-height: 1;
     color: var(--color-result-headline);
@@ -88,12 +86,12 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
       px-to-rem(-7) 0 px-to-rem(8) rgb(77 213 188 / 50%);
 
     &--draw {
-      font-size: px-to-rem(126);
+      font-size: fluid(126);
       text-transform: uppercase;
     }
 
     &--winner {
-      font-size: px-to-rem(60);
+      font-size: fluid(60, 0.5);
       text-transform: uppercase;
       text-shadow: none;
     }
@@ -115,16 +113,17 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   // Icons als Maske, damit sie die Farbe des Themes bzw. des Gewinners bekommen
   &__icon {
     background-color: var(--color-result-headline);
+    max-width: 60vw;            // auf kleinen Bildschirmen schmaler, Höhe folgt über aspect-ratio
 
     &--scale {
       width: px-to-rem(339);
-      height: px-to-rem(272);
+      aspect-ratio: 339 / 272;
       mask: url('/img/illustrations/scale.svg') center / contain no-repeat;
     }
 
     &--pawn {
       width: px-to-rem(200);
-      height: px-to-rem(250);
+      aspect-ratio: 200 / 250;
       mask: url('/img/illustrations/pawn.svg') center / contain no-repeat;
     }
 
@@ -140,6 +139,7 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   &__trophy {
     width: px-to-rem(288);
     height: auto;
+    max-width: 60vw;
     filter: drop-shadow(px-to-rem(5) px-to-rem(5) px-to-rem(10) rgb(0 0 0 / 25%));
   }
 
@@ -152,6 +152,17 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
     max-width: px-to-rem(1234);
     transform: translateX(-50%);
     pointer-events: none;      // Klicks gehen durch das Konfetti hindurch
+
+    // Ab 1440px der lange Streifen (Bild kommt über <picture>), über die volle Breite.
+    // Feste Höhe wie in Figma: sonst würde er bei 1440px auf 145px schrumpfen und auf sehr breiten
+    // Bildschirmen (5120px) über 500px hoch werden und den Text überdecken.
+    // cover schneidet links/rechts ab (bzw. unten, wenn das Fenster breiter als die Datei ist), oben bleibt.
+    @include widescreen {
+      max-width: none;
+      height: px-to-rem($confetti-height);
+      object-fit: cover;
+      object-position: center top;
+    }
   }
 
   // Zurück-Button: Grundform für alle Themes, Aussehen je Theme über den Modifier (Figma)
@@ -250,7 +261,7 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   }
 
   .result__headline {
-    font-size: px-to-rem(124);
+    font-size: fluid(124);
     font-weight: 900;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -258,13 +269,13 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   }
 
   .result__headline--draw {
-    font-size: px-to-rem(128);
+    font-size: fluid(128);
     font-weight: 700;
     letter-spacing: 0;
   }
 
   .result__headline--winner {
-    font-size: px-to-rem(64);
+    font-size: fluid(64, 0.5);
     font-weight: 700;
     text-transform: capitalize;
   }
@@ -289,18 +300,18 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   }
 
   .result__headline {
-    font-size: px-to-rem(130);
+    font-size: fluid(130);
     font-weight: 800;
     text-transform: uppercase;
     text-shadow: $text-shadow-soft;
   }
 
   .result__headline--draw {
-    font-size: px-to-rem(128);
+    font-size: fluid(128);
   }
 
   .result__headline--winner {
-    font-size: px-to-rem(80);
+    font-size: fluid(80, 0.5);
     font-weight: 700;
     color: $color-white;
     text-transform: capitalize;
@@ -327,7 +338,7 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   }
 
   .result__headline {
-    font-size: px-to-rem(130);
+    font-size: fluid(130);
     font-weight: 600;
     line-height: 1.45;
     text-transform: uppercase;
@@ -335,11 +346,11 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
   }
 
   .result__headline--draw {
-    font-size: px-to-rem(128);
+    font-size: fluid(128);
   }
 
   .result__headline--winner {
-    font-size: px-to-rem(80);
+    font-size: fluid(80, 0.5);
     color: var(--color-text);
     text-transform: capitalize;
   }
@@ -357,7 +368,7 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
 
   .result__icon--scale {
     width: px-to-rem(251);
-    height: px-to-rem(237);
+    aspect-ratio: 251 / 237;
   }
 
   &.result--game-over {
@@ -377,6 +388,31 @@ $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%)
       color: $color-white;
       text-shadow: $text-shadow-soft;
     }
+  }
+}
+
+// Smartphone: weniger Abstand und kleinere Untertitel in allen Themes.
+// Die doppelte Klasse .result.result macht die Regel so stark wie die Theme-Regeln oben, sie steht danach und gewinnt.
+@include mobile {
+  .result.result .result__content {
+    gap: px-to-rem($result-gap-mobile);
+  }
+
+  .result--draw:not(.result--code-vibes) .result__figure {
+    margin-top: px-to-rem($draw-figure-gap - $result-gap-mobile);
+  }
+
+  .result.result .result__subline {
+    font-size: px-to-rem(24);
+  }
+
+  // DA Projects: Figuren sind hier etwa 60 % so groß, der weiße Rand schrumpft mit
+  .result--da-projects .result__figure {
+    filter: white-outline(3);
+  }
+
+  .result--da-projects.result--draw .result__figure {
+    filter: white-outline(4);
   }
 }
 

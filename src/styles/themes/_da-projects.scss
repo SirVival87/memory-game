@@ -1,3 +1,5 @@
+@use 'sass:math';
+
 // Theme "DA Projects" – Werte aus Figma (DA_Projects_theme_16, Pop up_03, Components).
 [data-theme='da-projects'] {
   --font-headline: 'Figtree', sans-serif;
@@ -17,4 +19,6 @@
   --color-result-headline: #fd5b4f; // Game over, Draw (Figma)
   --color-player-blue: #097fc5;
   --color-player-orange: #ea6900;
+
+  --card-ratio: #{math.div(100, 120)}; // Kartenbild 120 × 100 (Höhe / Breite)
 }

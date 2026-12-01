@@ -102,7 +102,12 @@ src/
 - [ ] **Phase 6 – US5 Spielende:**
   - Game over mit Endstand, nach `GAME_OVER_DELAY` (1200ms) Winner oder Draw zeigen.
   - „Back to start“ setzt den State zurück.
-- [ ] **Phase 7 – Widescreen und Responsive:** Breakpoint 1440px, langes Konfetti.
+- [x] **Phase 7 – Widescreen und Responsive:** Breakpoint 1440px, langes Konfetti.
+  - Ab 1440px: Inhalt bleibt 1440px breit und mittig, Konfetti-Streifen `confetti-long.svg` über `<picture>` auf voller Breite.
+  - Große Überschriften wachsen mit der Fensterbreite (`fluid()` in `_functions.scss`), bei 1440px genau die Figma-Werte.
+  - Settings: Spalten bleiben nebeneinander, die rechte füllt den Platz neben den Optionen und ist genau so hoch wie sie (`container-type: size`). Ist sie schmaler als 660px, rutscht der Start-Button per Container Query unter die Auswahl, die Vorschau schrumpft in den Restplatz. Erst wenn der Inhalt schmaler als Optionen + 40 + 360px ist, stehen die Spalten untereinander (`@container settings`).
+  - Spielfeld füllt den Platz unter der Kopfzeile: game.ts wählt die Spaltenzahl mit den größten Karten (BOARD_COLUMN_OPTIONS, Figma-Layout zuerst), CSS rechnet die Kartengröße mit cqw/cqh und deckelt bei Figma-Größe (120px bzw. 100px). Seitenverhältnis der Karten pro Theme (--card-ratio).
+  - Smartphone (≤ 600px): 16px Rand, Exit-Button nur mit Icon, kleineres Popup und Result.
 - [ ] **Phase 8 – Abgabe:** Konventionen prüfen, Checkliste abhaken, Extras im README nennen (z. B. 4 Themes, Hover-Animationen).
 
 ## Tipps

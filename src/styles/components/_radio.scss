@@ -18,6 +18,13 @@ $radio-arrow-duration: 200ms; // Dauer, in der die Linie wächst bzw. schrumpft
   line-height: 1.2;                // feste Zeilenhöhe: Almarai 700 hätte sonst eine höhere Zeile als 400
   white-space: nowrap;
 
+  // Smartphone: weniger Einzug und kleinere Schrift, damit der Pfeil hinter
+  // dem längsten Text ("DA Projects theme") auch bei 280px nicht über den Rand ragt
+  @include mobile {
+    padding-left: px-to-rem(16);
+    font-size: px-to-rem(16);
+  }
+
   &__input {
     appearance: none; // Browser-Optik entfernen
     width: px-to-rem(24);

@@ -2,7 +2,7 @@
  * Event handling of the game page: card clicks, turn flow, header updates and the exit dialog.
  */
 
-import { FLIP_DELAY } from './constants';
+import { BOARD_COLUMN_OPTIONS, FLIP_DELAY } from './constants';
 import {
   canFlip,
   findCard,
@@ -15,10 +15,19 @@ import {
   setBoardLock,
 } from './game-logic';
 import { state } from './state';
-import type { Card } from './types';
+import type { BoardSize, Card } from './types';
+
+/** Free space for the board in px, the gap between the cards and the card shape. */
+interface BoardArea {
+  width: number;
+  height: number;
+  gap: number;
+  /** Card height divided by card width (--card-ratio from the theme). */
+  ratio: number;
+}
 
 /**
- * Connects the game page: card clicks, exit button and dialog.
+ * Connects the game page: card clicks, exit button and dialog, board layout.
  * @param onExit - Called when the player leaves the game.
  * @param onGameOver - Called when all pairs are found.
  */
@@ -26,8 +35,77 @@ export function initGame(onExit: () => void, onGameOver: () => void): void {
   const board = getElement('board');
   board.addEventListener('click', (event) => handleCardClick(event, onGameOver));
   addExitListeners(onExit);
+  watchBoardArea();
   renderScore();
   renderCurrentPlayer();
+}
+
+/**
+ * Sets the board layout right away and again whenever the free space below the header changes.
+ */
+function watchBoardArea(): void {
+  const observer = new ResizeObserver(() => updateBoardLayout(observer));
+  updateBoardLayout(observer); // sofort, nicht erst beim nächsten Neuzeichnen
+  observer.observe(getElement('board-area'));
+}
+
+/**
+ * Reads the free space and the gap, picks the number of columns with the biggest cards
+ * and passes columns and rows to the CSS. The card size itself is calculated in CSS.
+ * @param observer - Stopped as soon as the game page is left.
+ */
+function updateBoardLayout(observer: ResizeObserver): void {
+  const areaElement = document.getElementById('board-area');
+  const board = document.getElementById('board');
+  if (!areaElement || !board || !state.boardSize) {
+    observer.disconnect(); // the game page was left
+    return;
+  }
+  const columns = getBestColumns(state.boardSize, readBoardArea(areaElement, board));
+  board.style.setProperty('--board-columns', String(columns));
+  board.style.setProperty('--board-rows', String(state.boardSize / columns));
+}
+
+/**
+ * Reads the free space below the header and the gap and card shape from the CSS.
+ * @param areaElement - Area below the header.
+ * @param board - Board inside the area.
+ * @returns Free space, gap and card ratio.
+ */
+function readBoardArea(areaElement: HTMLElement, board: HTMLElement): BoardArea {
+  const style = getComputedStyle(board);
+  return {
+    width: areaElement.clientWidth,
+    height: areaElement.clientHeight,
+    gap: parseFloat(style.columnGap),
+    ratio: parseFloat(style.getPropertyValue('--card-ratio')) || 1,
+  };
+}
+
+/**
+ * Tries every allowed number of columns and returns the one that gives the biggest cards.
+ * On a tie the first option (layout from Figma) wins.
+ * @param cardCount - Number of cards on the board.
+ * @param area - Free space and gap.
+ * @returns Number of columns.
+ */
+function getBestColumns(cardCount: BoardSize, area: BoardArea): number {
+  const options = BOARD_COLUMN_OPTIONS[cardCount];
+  const sizes = options.map((columns) => getCardSize(columns, cardCount / columns, area));
+  return options[sizes.indexOf(Math.max(...sizes))];
+}
+
+/**
+ * Calculates how wide the cards can be so that the grid fits into the free space.
+ * @param columns - Number of columns.
+ * @param rows - Number of rows.
+ * @param area - Free space, gap and card ratio.
+ * @returns Width of one card in px.
+ */
+function getCardSize(columns: number, rows: number, area: BoardArea): number {
+  const fitWidth = (area.width - (columns - 1) * area.gap) / columns;
+  const fitHeight = (area.height - (rows - 1) * area.gap) / rows / area.ratio;
+  return Math.min(fitWidth, fitHeight);
 }
 
 /**

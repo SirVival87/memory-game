@@ -17,7 +17,7 @@ const FILE_NUMBER_DIGITS = 2;
 export function getGameTemplate(): string {
   return `
     <section class="game">
-      <div class="container">
+      <div class="container game__container">
         ${getHeaderTemplate()}
         ${getBoardTemplate()}
       </div>
@@ -37,8 +37,9 @@ function getHeaderTemplate(): string {
       <p class="game__current">
         Current player: <span class="game__player-tag" id="current-player" role="img"></span>
       </p>
-      <button class="game__exit game__exit--${state.theme}" id="exit-button" type="button">
-        <span class="game__exit-icon" aria-hidden="true"></span> Exit game
+      <button class="game__exit game__exit--${state.theme}" id="exit-button" type="button" aria-label="Exit game">
+        <span class="game__exit-icon" aria-hidden="true"></span>
+        <span class="game__exit-text">Exit game</span>
       </button>
     </header>
   `;
@@ -75,13 +76,16 @@ function getScoreTemplate(player: Player): string {
 }
 
 /**
- * Returns the board with all cards of the deck, laid out for the chosen board size.
- * @returns HTML string of the board.
+ * Returns the board with all cards of the deck inside the area below the header.
+ * The area fills the remaining height; its size decides the number of columns and the card size.
+ * @returns HTML string of the board area.
  */
 function getBoardTemplate(): string {
   return `
-    <div class="game__board game__board--${state.boardSize}" id="board">
-      ${state.cards.map(getCardTemplate).join('')}
+    <div class="game__board-area" id="board-area">
+      <div class="game__board game__board--${state.boardSize}" id="board">
+        ${state.cards.map(getCardTemplate).join('')}
+      </div>
     </div>
   `;
 }

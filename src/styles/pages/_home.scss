@@ -14,21 +14,23 @@
     @include flex-center;
     flex-direction: column;
     gap: clamp(px-to-rem(40), 12vh, px-to-rem(150));
+    z-index: 1; // Inhalt liegt über dem Deko-Controller (wirkt, weil .home__content ein Flex-Item ist)
   }
 
   &__subline {
     font-weight: 400;
-    font-size: px-to-rem(48);
+    font-size: fluid(48, 0.5);
   }
 
   &__headline {
     font-weight: 700;
-    font-size: px-to-rem(140);
+    font-size: fluid(140);
   }
 
   &__controller {
     position: absolute;
     bottom: 0;
     left: 0;
+    pointer-events: none; // nur Deko: fängt auch neben dem Inhalt keine Klicks ab
   }
 }

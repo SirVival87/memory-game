@@ -10,6 +10,64 @@
 
 <body>
   <main id="app" class="main"></main>
+
+  <!--
+    Weißer, runder Rand um die Figuren auf den Result-Screens (DA Projects), genutzt über
+    white-outline($width) in _result.scss. Pro Randbreite ein Filter (id = white-outline-<px>):
+    Form weichzeichnen (läuft rundum gleichmäßig aus), alles leicht Getroffene voll deckend machen,
+    weiß füllen und hinter die Figur legen. stdDeviation = Randbreite / 1.94.
+  -->
+  <svg class="svg-filters" width="0" height="0" aria-hidden="true">
+    <filter id="white-outline-3">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.55" result="blur" />
+      <feComponentTransfer in="blur" result="grown">
+        <feFuncA type="table" tableValues="0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" />
+      <feComposite in2="grown" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="white-outline-4">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.06" result="blur" />
+      <feComponentTransfer in="blur" result="grown">
+        <feFuncA type="table" tableValues="0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" />
+      <feComposite in2="grown" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="white-outline-6">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.09" result="blur" />
+      <feComponentTransfer in="blur" result="grown">
+        <feFuncA type="table" tableValues="0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" />
+      <feComposite in2="grown" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="white-outline-8">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4.12" result="blur" />
+      <feComponentTransfer in="blur" result="grown">
+        <feFuncA type="table" tableValues="0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" />
+      <feComposite in2="grown" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </svg>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 

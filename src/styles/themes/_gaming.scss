@@ -1,3 +1,5 @@
+@use 'sass:math';
+
 // Theme "Gaming" – Werte aus Figma (Games theme_16, Pop up_02, Components).
 [data-theme='gaming'] {
   --font-headline: 'Orbitron', sans-serif;
@@ -17,4 +19,6 @@
   --color-result-headline: #ed1b76; // Game over, Draw (Figma)
   --color-player-blue: #097fc5;
   --color-player-orange: #ea6900;
+
+  --card-ratio: #{math.div(144, 129)}; // Kartenbild 129 × 144 (Höhe / Breite)
 }

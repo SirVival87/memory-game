@@ -3,8 +3,21 @@
 /// Rechnet einen Pixelwert in rem um (Basis: 16px).
 /// Funktioniert mit und ohne Einheit: px-to-rem(24) oder px-to-rem(24px).
 @function px-to-rem($px, $base: 16) {
-  @if math.unit($px) == 'px' {
+  @if math.unit($px)=='px' {
     $px: math.div($px, 1px);
   }
+
   @return math.div($px, $base) * 1rem;
+}
+
+/// Schriftgröße, die mit der Fensterbreite mitwächst: bei 1440px (Figma-Frame) genau $px,
+/// bei 375px (Smartphone) $min-ratio × $px, dazwischen auf einer Geraden.
+/// Der mittlere Wert mischt rem und vw, damit die Schrift beim Zoomen mitwächst (WCAG 1.4.4).
+@function fluid($px, $min-ratio: 0.4) {
+  $min-width: 375; // Smartphone
+  $max-width: 1440; // Figma-Frame
+  $min-px: $px * $min-ratio;
+  $slope: math.div($px - $min-px, $max-width - $min-width); // Zuwachs pro Pixel Fensterbreite
+  $start: $min-px - $slope * $min-width; // Wert der Geraden bei Fensterbreite 0
+  @return clamp(#{px-to-rem($min-px)}, #{px-to-rem($start)} + #{$slope * 100vw}, #{px-to-rem($px)});
 }

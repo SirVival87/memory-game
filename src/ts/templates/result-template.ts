@@ -2,7 +2,7 @@
  * HTML templates for game over, winner and draw.
  */
 
-import { IMG_PATH } from '../constants';
+import { IMG_PATH, WIDESCREEN_MIN_WIDTH } from '../constants';
 import { state } from '../state';
 import type { Player } from '../types';
 import { getScoreboardTemplate } from './game-template';
@@ -68,14 +68,20 @@ export function getDrawTemplate(): string {
 }
 
 /**
- * Returns the confetti at the top of the winner screen. Only the code vibes theme has confetti.
+ * Returns the confetti at the top of the winner screen, the long strip from the widescreen breakpoint on.
+ * Only the code vibes theme has confetti.
  * @returns HTML string of the confetti, or an empty string.
  */
 function getConfettiTemplate(): string {
   if (state.theme !== 'code-vibes') {
     return '';
   }
-  return `<img class="result__confetti" src="${IMG_PATH}illustrations/confetti.svg" alt="">`;
+  return `
+    <picture>
+      <source media="(min-width: ${WIDESCREEN_MIN_WIDTH}px)" srcset="${IMG_PATH}illustrations/confetti-long.svg">
+      <img class="result__confetti" src="${IMG_PATH}illustrations/confetti.svg" alt="">
+    </picture>
+  `;
 }
 
 /**

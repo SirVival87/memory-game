@@ -136,11 +136,13 @@ function setBarText(name: SettingName, text: string | null): void {
 }
 
 /**
- * Shows the preview image of the chosen theme.
+ * Shows the preview image of the chosen theme. Without a chosen theme the default preview
+ * is shown dimmed, so it does not look like a selection.
  */
 function updatePreview(): void {
   const preview = document.getElementById('settings-preview') as HTMLImageElement;
   preview.src = `${IMG_PATH}previews/${state.theme ?? DEFAULT_PREVIEW}.png`;
+  preview.classList.toggle('settings__preview--placeholder', state.theme === null);
 }
 
 /**

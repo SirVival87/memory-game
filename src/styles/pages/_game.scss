@@ -1,14 +1,29 @@
 @use '../abstracts' as *;
 
-// Spielfeld: Kopfzeile und Grid 4×4 / 6×4 / 6×6. Farben und Schriften kommen aus dem Theme.
+// Spielfeld: Kopfzeile und Brett. Farben und Schriften kommen aus dem Theme.
+// Das Brett füllt den Platz unter der Kopfzeile: game.ts wählt die Spaltenzahl, CSS rechnet die Kartengröße.
 
-$card-width: 120;
-$card-width-large-board: 100; // bei 36 Karten kleiner, damit 6 Reihen auf den Bildschirm passen
+$card-size-max: 120;            // Kartengröße in Figma (16 und 24 Karten)
+$card-size-max-large-board: 100; // Kartengröße in Figma bei 36 Karten
+$card-size-min: 48;             // kleiner werden die Karten nie, notfalls scrollt die Seite
+$board-gap: 16;
+$board-gap-mobile: 8;
 $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
 
 .game {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; // Handy: Höhe ohne die ein- und ausfahrende Adressleiste
   padding-block: px-to-rem(24);
+
+  // Kopfzeile oben, darunter der Brettbereich mit der restlichen Höhe
+  &__container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
 
   // Kopfzeile: Punkte, aktueller Spieler, Exit
   &__header {
@@ -20,6 +35,13 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     padding: px-to-rem(12) px-to-rem(24);
     border-radius: px-to-rem(8);
     background-color: var(--color-header);
+
+    // Smartphone: Elemente dürfen umbrechen, weniger Innenabstand
+    @include mobile {
+      flex-wrap: wrap;
+      margin-bottom: px-to-rem(16);
+      padding: px-to-rem(8) px-to-rem(12);
+    }
 
     // Code vibes: keine Leiste, die Elemente stehen frei (Figma)
     &--code-vibes {
@@ -33,6 +55,11 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     align-items: center;
     gap: px-to-rem(12);
     font-size: px-to-rem(24);
+
+    @include mobile {
+      gap: px-to-rem(8);
+      font-size: px-to-rem(16);
+    }
   }
 
   &__player-tag {
@@ -115,6 +142,11 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
         box-shadow: $game-hover-shadow;
       }
     }
+
+    // Smartphone: nur Icon, kleinerer Button (steht nach den Themes, damit es deren padding überschreibt)
+    @include mobile {
+      padding: px-to-rem(8);
+    }
   }
 
   &__exit-icon {
@@ -123,25 +155,67 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     background-color: currentColor;
     mask: url('/img/icons/exit.svg') center / contain no-repeat;
 
+    @include mobile {
+      width: px-to-rem(24);
+      height: px-to-rem(24);
+    }
+
     .game__exit--food & {
       width: px-to-rem(22);
       height: px-to-rem(22);
     }
   }
 
-  // Spielfeld
-  &__board {
-    display: grid;
-    grid-template-columns: repeat(4, px-to-rem($card-width));
+  // Smartphone: nur das Icon, der Text bleibt über aria-label für Screenreader erhalten
+  &__exit-text {
+    @include mobile {
+      display: none;
+    }
+  }
+
+  // Freier Platz unter der Kopfzeile. container-type: size macht Breite (cqw) und Höhe (cqh) abfragbar.
+  &__board-area {
+    display: flex;
+    flex: 1;
     justify-content: center;
-    gap: px-to-rem(16);
+    min-height: 0;
+    container-type: size;
+  }
+
+  // Brett: Spalten und Reihen setzt game.ts (--board-columns, --board-rows), Startwerte = Figma-Layout.
+  // Karten so groß wie möglich: passend in Breite und Höhe, aber höchstens so groß wie in Figma.
+  // --card-size ist die Kartenbreite; die Höhe ist Breite × --card-ratio (aus dem Theme, Standard 1).
+  &__board {
+    --board-columns: 4;
+    --board-rows: 4;
+    --board-gap: #{px-to-rem($board-gap)};
+    --card-size-max: #{px-to-rem($card-size-max)};
+    --card-size: max(
+      #{px-to-rem($card-size-min)},
+      min(
+        var(--card-size-max),
+        (100cqw - (var(--board-columns) - 1) * var(--board-gap)) / var(--board-columns),
+        (100cqh - (var(--board-rows) - 1) * var(--board-gap)) / var(--board-rows) / var(--card-ratio, 1)
+      )
+    );
+
+    display: grid;
+    grid-template-columns: repeat(var(--board-columns), var(--card-size));
+    align-content: start;
+    gap: var(--board-gap);
+
+    @include mobile {
+      --board-gap: #{px-to-rem($board-gap-mobile)};
+    }
 
     &--24 {
-      grid-template-columns: repeat(6, px-to-rem($card-width));
+      --board-columns: 6;
     }
 
     &--36 {
-      grid-template-columns: repeat(6, px-to-rem($card-width-large-board));
+      --board-columns: 6;
+      --board-rows: 6;
+      --card-size-max: #{px-to-rem($card-size-max-large-board)};
     }
   }
 }

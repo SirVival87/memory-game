@@ -13,6 +13,13 @@ $divider-height: 56;
 $divider-angle: 19.33deg;
 $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
 
+// Rechte Spalte (Vorschau + Leiste)
+$bar-width: 660;           // volle Leiste wie in Figma (final settings)
+$preview-width: 462;       // Breite der Vorschau im Figma-Frame
+$summary-min-width: 360;   // schmaler wird die rechte Spalte nicht, sonst rutscht sie unter die Optionen
+$options-width: 300;       // Breite der Optionen (längste Zeile "Choose starting player")
+$stack-width: $options-width + 40 + $summary-min-width; // darunter: Spalten untereinander
+
 .settings {
   &__headline {
     position: relative;
@@ -21,6 +28,10 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     font-size: px-to-rem(54);
     font-weight: 700;
     margin-bottom: clamp(px-to-rem(24), 6vh, px-to-rem(64));
+
+    @include mobile {
+      margin-bottom: px-to-rem(24);
+    }
 
     // Linie
     &::after {
@@ -47,20 +58,35 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
   }
 
   &__container {
+    container: settings / inline-size; // Breite des Inhalts für @container settings abfragbar
     padding-top: clamp(px-to-rem(24), 10vh, px-to-rem(110));
+
+    @include mobile {
+      padding-top: px-to-rem(24);
+    }
   }
 
+  // Optionen links, Vorschau + Leiste rechts. Die rechte Spalte füllt den Platz neben den Optionen.
+  // Ist der Inhalt zu schmal für Optionen + Abstand + $summary-min-width, stehen beide untereinander.
   &__form {
     display: flex;
     justify-content: space-between;
     gap: px-to-rem(40);
+    padding-bottom: px-to-rem(32);
+
+    @container settings (width < #{px-to-rem($stack-width)}) {
+      flex-direction: column;
+    }
   }
 
   &__options {
     display: flex;
     flex-direction: column;
     gap: px-to-rem(40); // Abstand zwischen den drei Gruppen (Figma)
-    width: 30%;
+
+    @include mobile {
+      gap: px-to-rem(24);
+    }
   }
 
   &__group {
@@ -70,6 +96,11 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     padding: 0;
     margin: 0;
     gap: px-to-rem(12);
+
+    // Smartphone: Optionen enger untereinander
+    @include mobile {
+      gap: px-to-rem(8);
+    }
   }
 
   &__legend {
@@ -78,6 +109,10 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     font-weight: 700;
     font-size: px-to-rem(24);
     margin-bottom: px-to-rem(16);
+
+    @include mobile {
+      margin-bottom: px-to-rem(8);
+    }
   }
 
   &__legend-icon {
@@ -85,18 +120,46 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     height: px-to-rem(32);
   }
 
+  // Vorschau nimmt nur den Platz über der Leiste ein und schrumpft mit (Seitenverhältnis bleibt, rechtsbündig oben).
   &__preview {
+    flex: 1 1 0;
+    min-height: 0; // darf kleiner werden als das Bild
     width: 100%;
-    height: auto;
+    max-width: px-to-rem($preview-width);
+    object-fit: contain;
+    object-position: right top;
+    transition: filter $transition-fast, opacity $transition-fast;
+
+    // Untereinander: normale Bildhöhe aus der Breite
+    @container settings (width < #{px-to-rem($stack-width)}) {
+      flex: none;
+      height: auto;
+    }
+
+    // Noch kein Theme gewählt: Vorschau grau und blass, damit sie nicht wie eine Auswahl wirkt
+    &--placeholder {
+      filter: grayscale(1);
+      opacity: 0.4;
+    }
   }
 
+  // Rechte Spalte: füllt den Platz rechts neben den Optionen, mindestens $summary-min-width.
+  // container-type: size → ihr Inhalt zählt nicht für die Höhe, sie wird genau so hoch gestreckt wie die Optionen.
+  // Gleichzeitig ist ihre Breite für die Leiste abfragbar (@container weiter unten).
   &__summary {
     display: flex;
+    flex: 1 1 px-to-rem($summary-min-width);
     flex-direction: column;
     justify-content: space-between; // Bild oben, Leiste unten, bündig mit der linken Spalte
     align-items: flex-end; // Bild und Leiste rechtsbündig, wie in Figma
-    gap: px-to-rem(32); // Mindestabstand, falls die rechte Spalte höher ist
-    width: 42%;
+    gap: px-to-rem(32);
+    min-width: 0;
+    container-type: size;
+
+    // Untereinander gibt es keine linke Spalte, die die Höhe vorgibt: Höhe wieder aus dem Inhalt
+    @container settings (width < #{px-to-rem($stack-width)}) {
+      container-type: inline-size;
+    }
   }
 
   // Leiste mit Auswahl und Start-Button (Figma: chosen settings + button)
@@ -105,15 +168,42 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     align-items: center;
     justify-content: space-between; // Einträge verteilen sich, Breite bleibt fest
     gap: px-to-rem(16);
-    width: px-to-rem(660); // feste Breite wie in Figma (final settings), passt auch für die längsten Texte
+    width: 100%; // so breit wie die rechte Spalte …
+    max-width: px-to-rem($bar-width); // … aber höchstens 660px wie in Figma
     min-height: px-to-rem(81);
     padding: px-to-rem(14) px-to-rem(20);
     background-color: $color-light-gray;
+
+    // Rechte Spalte schmaler als die volle Leiste: Auswahl in einer Zeile, Start-Button darunter.
+    // So läuft die Leiste nie in die Optionen hinein.
+    @container (width < #{px-to-rem($bar-width)}) {
+      flex-wrap: wrap;
+      gap: px-to-rem(8);
+      padding: px-to-rem(12);
+
+      .button--start {
+        flex-basis: 100%;
+        margin-top: px-to-rem(8);
+      }
+    }
   }
 
   &__bar-item {
     font-size: px-to-rem(20);
     white-space: nowrap; // Texte nicht umbrechen
+
+    // Schmale Leiste: jeder Eintrag bekommt ein Drittel der Breite, lange Texte brechen darin um.
+    // So bleiben alle drei Einträge mit den Trennern in einer Zeile.
+    @container (width < #{px-to-rem($bar-width)}) {
+      flex: 1 1 0;
+      min-width: 0; // erlaubt Flex-Elementen, schmaler als ihr Text zu werden
+      white-space: normal;
+      text-align: center;
+    }
+
+    @include mobile {
+      font-size: px-to-rem(14);
+    }
   }
 
   // Gelber Trenner zwischen den Einträgen (56 × 4 px, um 19.33° geneigt)
@@ -124,6 +214,10 @@ $divider-diamond: 14; // Kantenlänge des Quadrats am unteren Ende
     height: px-to-rem($divider-height);
     background-color: $color-secondary-yellow;
     transform: rotate($divider-angle);
+
+    @include mobile {
+      height: px-to-rem($divider-height * 0.5);
+    }
 
     // Quadrat am unteren Ende, erscheint Schritt für Schritt mit jeder Auswahl.
     // Es dreht sich mit dem Strich mit und zusätzlich um 45° (gesamt 45° + Strichwinkel).
