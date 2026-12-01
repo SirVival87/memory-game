@@ -13,6 +13,16 @@
   overflow: hidden;
 }
 
+// Nur für Screenreader: unsichtbar, aber vorgelesen (z. B. die Überschrift der Spielseite)
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .container {
   width: 100%;
   max-width: $content-width;

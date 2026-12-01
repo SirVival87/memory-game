@@ -92,14 +92,14 @@ src/
   - Bei `change`: State setzen, Vorschau-Bild tauschen, Leiste aktualisieren, Auswahl animieren.
   - Start erst aktiv, wenn alles gewählt ist.
   - Bewusste Abweichung vom Design: Überschrift „Choose starting player“ statt „Choose player“, weil die Auswahl festlegt, wer beginnt. Im README erwähnen.
-- [ ] **Phase 5 – US4 Spielfeld:**
+- [x] **Phase 5 – US4 Spielfeld:**
   - Beim Start: `state.currentPlayer = state.player` (der gewählte Spieler beginnt).
   - Karten erzeugen: `boardSize / 2` Motive nehmen, verdoppeln, mit Fisher-Yates mischen.
   - Grid: 4×4, 6×4 oder 6×6.
   - Klick → Karte umdrehen → Paar prüfen. Bei Treffer Punkt und der Spieler ist nochmal dran, sonst nach `FLIP_DELAY` zurückdrehen und Spieler wechseln.
   - `lockBoard` verhindert, dass während der Verzögerung eine dritte Karte umgedreht wird.
   - Kopfzeile aktualisieren, Exit-Popup als `<dialog>`.
-- [ ] **Phase 6 – US5 Spielende:**
+- [x] **Phase 6 – US5 Spielende:**
   - Game over mit Endstand, nach `GAME_OVER_DELAY` (1200ms) Winner oder Draw zeigen.
   - „Back to start“ setzt den State zurück.
 - [x] **Phase 7 – Widescreen und Responsive:** Breakpoint 1440px, langes Konfetti.
@@ -108,7 +108,10 @@ src/
   - Settings: Spalten bleiben nebeneinander, die rechte füllt den Platz neben den Optionen und ist genau so hoch wie sie (`container-type: size`). Ist sie schmaler als 660px, rutscht der Start-Button per Container Query unter die Auswahl, die Vorschau schrumpft in den Restplatz. Erst wenn der Inhalt schmaler als Optionen + 40 + 360px ist, stehen die Spalten untereinander (`@container settings`).
   - Spielfeld füllt den Platz unter der Kopfzeile: game.ts wählt die Spaltenzahl mit den größten Karten (BOARD_COLUMN_OPTIONS, Figma-Layout zuerst), CSS rechnet die Kartengröße mit cqw/cqh und deckelt bei Figma-Größe (120px bzw. 100px). Seitenverhältnis der Karten pro Theme (--card-ratio).
   - Smartphone (≤ 600px): 16px Rand, Exit-Button nur mit Icon, kleineres Popup und Result.
-- [ ] **Phase 8 – Abgabe:** Konventionen prüfen, Checkliste abhaken, Extras im README nennen (z. B. 4 Themes, Hover-Animationen).
+- [x] **Phase 8 – Abgabe:** Konventionen prüfen, Checkliste abhaken, Extras im README nennen (z. B. 4 Themes, Hover-Animationen).
+  - Konventionen geprüft: alle Funktionen ≤ 14 Zeilen, Rückgabetypen, TSDoc, kein `any`. Magic Number in `createDeck()` durch `CARDS_PER_PAIR` ersetzt, Spielseite hat eine `<h1>` für Screenreader.
+  - User Stories 1–5 im Browser mit einem kompletten Spiel geprüft.
+  - README mit Extras und bewussten Abweichungen.
 
 ## Tipps
 

@@ -2,7 +2,7 @@
  * Game logic: create and shuffle cards, handle clicks, check pairs, switch players, end the game.
  */
 
-import { CARD_MOTIF_COUNT, CARDS_PER_TURN } from './constants';
+import { CARD_MOTIF_COUNT, CARDS_PER_PAIR, CARDS_PER_TURN } from './constants';
 import { state } from './state';
 import type { BoardSize, Card, Player } from './types';
 
@@ -36,7 +36,7 @@ function resetRound(): void {
  * @param boardSize - Number of cards on the board.
  */
 function createDeck(boardSize: BoardSize): void {
-  const motifs = pickMotifs(boardSize / 2);
+  const motifs = pickMotifs(boardSize / CARDS_PER_PAIR);
   const cards = createCards(motifs);
   state.cards = shuffle(cards);
 }

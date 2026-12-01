@@ -16,7 +16,8 @@ const FILE_NUMBER_DIGITS = 2;
  */
 export function getGameTemplate(): string {
   return `
-    <section class="game">
+    <section class="game" aria-labelledby="game-title">
+      <h1 class="visually-hidden" id="game-title">Memory game</h1>
       <div class="container game__container">
         ${getHeaderTemplate()}
         ${getBoardTemplate()}

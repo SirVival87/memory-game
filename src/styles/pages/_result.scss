@@ -1,7 +1,11 @@
+@use 'sass:math';
 @use '../abstracts' as *;
 
 // Game over, Winner und Draw. Alle Werte aus Figma ("Copy as code → CSS", Frames bei 1440 × 1024).
 // Grundwerte = Code vibes, darunter die Abweichungen je Theme.
+// Zeilenhöhen: Figma zeigt "100 %", die Textboxen der Überschriften sind aber so hoch wie die natürliche
+// Zeilenhöhe der Schrift (Code-vibes-Gewinnername und Gaming 1.25, DA Projects 1.2, Food 1.45).
+// Untertitel einheitlich 1.25. "Game over" und "Draw" bei Code vibes sind in Figma Vektoren, hier 1.
 
 $slide-in-duration: 500ms;    // Figma: "Move in" von oben, 500 ms, ease-out
 $slide-in-distance: -40;      // Start 40px weiter oben
@@ -13,6 +17,8 @@ $text-shadow-soft: 0 px-to-rem(4) px-to-rem(4) rgb(0 0 0 / 25%);
 $figure-shadow: drop-shadow(px-to-rem(3) px-to-rem(3) px-to-rem(6) rgb(0 0 0 / 25%));
 $button-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
 $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
+$confetti-width: 1234;        // Breite des kurzen Konfettis (Figma)
+$winner-content-top: 318;     // Code vibes Gewinner: Inhalt beginnt in Figma bei 318px, unter dem Konfetti
 
 /// Weißer, runder Rand um eine Masken-Figur. Ein border ginge um das Rechteck, nicht um die Form.
 /// Verweist auf einen SVG-Filter in index.html (id white-outline-<px>, vorhanden für 3, 4, 6 und 8).
@@ -74,7 +80,7 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
     font-size: px-to-rem(26);
   }
 
-  // Code vibes: grüne Schrift mit weißem Versatz und grünem Leuchten (in Figma nachgezeichnet)
+  // Code vibes: grüne Schrift mit weißem Versatz und grünem Leuchten (Schatten wie in Figma)
   &__headline {
     font-family: var(--font-headline);
     font-size: fluid(188);
@@ -92,6 +98,7 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
 
     &--winner {
       font-size: fluid(60, 0.5);
+      line-height: 1.25;
       text-transform: uppercase;
       text-shadow: none;
     }
@@ -243,6 +250,14 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
   gap: px-to-rem(12);
 }
 
+// Code vibes Gewinner: Inhalt nicht zentriert, sondern direkt unter dem Konfetti (Figma: Top 318px).
+// Unter 1234px Breite wird das Konfetti kleiner, der Abstand schrumpft im selben Verhältnis mit.
+.result--code-vibes.result--winner .result__content {
+  justify-content: flex-start;
+  padding-top: min(#{px-to-rem($winner-content-top)}, #{math.div($winner-content-top, $confetti-width) * 100vw});
+  padding-bottom: px-to-rem(24); // weniger als sonst, damit es auch bei ca. 930px Fensterhöhe nicht scrollt
+}
+
 // Gaming, DA Projects, Food: Waage direkt unter "DRAW", der Button wieder mit vollem Abstand
 .result--draw:not(.result--code-vibes) .result__figure {
   margin-top: px-to-rem($draw-figure-gap - $result-gap);
@@ -263,6 +278,7 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
   .result__headline {
     font-size: fluid(124);
     font-weight: 900;
+    line-height: 1.25;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     text-shadow: none;
@@ -271,7 +287,6 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
   .result__headline--draw {
     font-size: fluid(128);
     font-weight: 700;
-    letter-spacing: 0;
   }
 
   .result__headline--winner {
@@ -302,6 +317,7 @@ $confetti-height: 327;        // Höhe beider Konfetti-Dateien (Figma)
   .result__headline {
     font-size: fluid(130);
     font-weight: 800;
+    line-height: 1.2;
     text-transform: uppercase;
     text-shadow: $text-shadow-soft;
   }

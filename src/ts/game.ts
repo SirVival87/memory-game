@@ -45,7 +45,7 @@ export function initGame(onExit: () => void, onGameOver: () => void): void {
  */
 function watchBoardArea(): void {
   const observer = new ResizeObserver(() => updateBoardLayout(observer));
-  updateBoardLayout(observer); // sofort, nicht erst beim nächsten Neuzeichnen
+  updateBoardLayout(observer); // right away, not only at the next repaint
   observer.observe(getElement('board-area'));
 }
 
