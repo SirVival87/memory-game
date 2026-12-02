@@ -107,11 +107,11 @@ function getSummaryTemplate(): string {
 function getBarTemplate(): string {
   return `
     <div class="settings__bar">
-      <p class="settings__bar-item" id="bar-theme">Game theme</p>
+      <p class="settings__bar-item" id="bar-theme"><span class="settings__bar-text">Game theme</span></p>
       <span class="settings__divider" aria-hidden="true"></span>
-      <p class="settings__bar-item" id="bar-player">Player</p>
+      <p class="settings__bar-item" id="bar-player"><span class="settings__bar-text">Player</span></p>
       <span class="settings__divider" aria-hidden="true"></span>
-      <p class="settings__bar-item" id="bar-board-size">Board size</p>
+      <p class="settings__bar-item" id="bar-board-size"><span class="settings__bar-text">Board size</span></p>
       <button class="button button--start" type="submit" disabled>
         <img class="button__icon" src="${IMG_PATH}icons/start.svg" alt="">
         Start

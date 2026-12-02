@@ -25,11 +25,14 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     min-height: 0;
   }
 
-  // Kopfzeile: Punkte, aktueller Spieler, Exit
+  // Kopfzeile: Punkte links, aktueller Spieler in der Mitte, Exit rechts.
+  // Grid mit zwei gleich breiten Außenspalten (1fr): Die Mitte bleibt stehen,
+  // auch wenn der Punktestand breiter wird (z. B. von 9 auf 10 Punkte).
   &__header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
+    justify-items: start;
     gap: px-to-rem(16);
     margin-bottom: px-to-rem(32);
     padding: px-to-rem(12) px-to-rem(24);
@@ -38,7 +41,9 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
 
     // Smartphone: Elemente dürfen umbrechen, weniger Innenabstand
     @include mobile {
+      display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
       margin-bottom: px-to-rem(16);
       padding: px-to-rem(8) px-to-rem(12);
     }
@@ -78,6 +83,7 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
   &__exit {
     display: flex;
     align-items: center;
+    justify-self: end;           // rechte Spalte der Kopfzeile
     gap: px-to-rem(10);
     padding: px-to-rem(12) px-to-rem(20);
     border: none;
@@ -144,7 +150,9 @@ $game-hover-shadow: px-to-rem(3) px-to-rem(3) px-to-rem(5) rgb(47 46 46 / 20%);
     }
 
     // Smartphone: nur Icon, kleinerer Button (steht nach den Themes, damit es deren padding überschreibt)
+    // margin-left: auto schiebt ihn in der Flex-Kopfzeile nach rechts, auch wenn er umbricht
     @include mobile {
+      margin-left: auto;
       padding: px-to-rem(8);
     }
   }

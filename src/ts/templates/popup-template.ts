@@ -12,7 +12,7 @@ interface DialogLabels {
 }
 
 /** Button labels of the exit dialog for each theme. */
-const DIALOG_LABELS: Record<Theme, DialogLabels> = {
+const dialogLabels: Record<Theme, DialogLabels> = {
   'code-vibes': { back: 'Back to game', exit: 'Exit game' },
   'gaming': { back: 'No, back to game', exit: 'Yes, quit game' },
   'da-projects': { back: 'Back to game', exit: 'Exit game' },
@@ -41,5 +41,5 @@ export function getExitDialogTemplate(): string {
  * @returns Labels of the back and the exit button.
  */
 function getDialogLabels(): DialogLabels {
-  return state.theme ? DIALOG_LABELS[state.theme] : DIALOG_LABELS['code-vibes'];
+  return state.theme ? dialogLabels[state.theme] : dialogLabels['code-vibes'];
 }

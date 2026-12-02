@@ -2,9 +2,11 @@
  * Game logic: create and shuffle cards, handle clicks, check pairs, switch players, end the game.
  */
 
-import { CARD_MOTIF_COUNT, CARDS_PER_PAIR, CARDS_PER_TURN } from './constants';
 import { state } from './state';
 import type { BoardSize, Card, Player } from './types';
+
+/** Number of different card motifs per theme (card-01.svg … card-18.svg). */
+const motifCount = 18;
 
 /**
  * Prepares a new round with the options chosen in the settings:
@@ -33,37 +35,39 @@ function resetRound(): void {
 
 /**
  * Creates a shuffled deck for the chosen board size and stores it in the state.
+ * Every motif is used for one pair, so the deck needs one motif per pair.
  * @param boardSize - Number of cards on the board.
  */
 function createDeck(boardSize: BoardSize): void {
-  const motifs = pickMotifs(boardSize / CARDS_PER_PAIR);
-  const cards = createCards(motifs);
+  const pairCount = boardSize / 2;
+  const motifNumbers = pickMotifNumbers(pairCount);
+  const cards = createCards(motifNumbers);
   state.cards = shuffle(cards);
 }
 
 /**
- * Picks random, different motifs for the deck.
+ * Picks random, different card motifs for the deck.
  * @param count - Number of motifs, half the board size.
- * @returns Motif numbers between 1 and CARD_MOTIF_COUNT.
+ * @returns Motif numbers between 1 and motifCount.
  */
-function pickMotifs(count: number): number[] {
-  const allMotifs: number[] = [];
-  for (let motif = 1; motif <= CARD_MOTIF_COUNT; motif++) {
-    allMotifs.push(motif);
+function pickMotifNumbers(count: number): number[] {
+  const allMotifNumbers: number[] = [];
+  for (let motifNumber = 1; motifNumber <= motifCount; motifNumber++) {
+    allMotifNumbers.push(motifNumber);
   }
-  return shuffle(allMotifs).slice(0, count);
+  return shuffle(allMotifNumbers).slice(0, count);
 }
 
 /**
- * Creates two cards per motif.
- * @param motifs - Motif numbers of the deck.
+ * Creates two cards (one pair) per motif.
+ * @param motifNumbers - Motif numbers of the deck.
  * @returns Unshuffled cards, each motif twice, every card with its own id.
  */
-function createCards(motifs: number[]): Card[] {
+function createCards(motifNumbers: number[]): Card[] {
   const cards: Card[] = [];
-  for (const motif of motifs) {
-    cards.push({ id: cards.length, motif, isFlipped: false, isMatched: false });
-    cards.push({ id: cards.length, motif, isFlipped: false, isMatched: false });
+  for (const motifNumber of motifNumbers) {
+    cards.push({ id: cards.length, motifNumber, isFlipped: false, isMatched: false });
+    cards.push({ id: cards.length, motifNumber, isFlipped: false, isMatched: false });
   }
   return cards;
 }
@@ -112,11 +116,12 @@ export function flipCard(card: Card): void {
 }
 
 /**
- * Checks whether two cards are face up in the current turn.
+ * Checks whether both cards of the current turn (one possible pair) are face up.
  * @returns True as soon as the turn can be evaluated.
  */
 export function isTurnComplete(): boolean {
-  return state.flippedCards.length === CARDS_PER_TURN;
+  const cardsPerTurn = 2;
+  return state.flippedCards.length === cardsPerTurn;
 }
 
 /**
@@ -125,7 +130,7 @@ export function isTurnComplete(): boolean {
  */
 export function isPair(): boolean {
   const [first, second] = state.flippedCards;
-  return first.motif === second.motif;
+  return first.motifNumber === second.motifNumber;
 }
 
 /**

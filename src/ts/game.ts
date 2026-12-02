@@ -2,7 +2,6 @@
  * Event handling of the game page: card clicks, turn flow, header updates and the exit dialog.
  */
 
-import { BOARD_COLUMN_OPTIONS, FLIP_DELAY } from './constants';
 import {
   canFlip,
   findCard,
@@ -16,6 +15,23 @@ import {
 } from './game-logic';
 import { state } from './state';
 import type { BoardSize, Card } from './types';
+
+/** Time in ms before two non-matching cards are turned back. */
+const flipDelay = 1000;
+
+/** Time in ms the last found pair stays visible before the game over screen appears. */
+const gameEndDelay = 2000;
+
+/**
+ * Possible numbers of columns per board size; the rows follow from the number of cards.
+ * The first entry is the layout from Figma and wins if two layouts give the same card size.
+ * No layouts with 2 or 3 columns: they would make a narrow strip instead of a board.
+ */
+const boardColumnOptions: Record<BoardSize, number[]> = {
+  16: [4, 8],
+  24: [6, 4, 8],
+  36: [6, 4, 9],
+};
 
 /** Free space for the board in px, the gap between the cards and the card shape. */
 interface BoardArea {
@@ -42,23 +58,24 @@ export function initGame(onExit: () => void, onGameOver: () => void): void {
 
 /**
  * Sets the board layout right away and again whenever the free space below the header changes.
+ * The first call happens directly, because the ResizeObserver only reports at the next repaint.
  */
 function watchBoardArea(): void {
   const observer = new ResizeObserver(() => updateBoardLayout(observer));
-  updateBoardLayout(observer); // right away, not only at the next repaint
+  updateBoardLayout(observer);
   observer.observe(getElement('board-area'));
 }
 
 /**
  * Reads the free space and the gap, picks the number of columns with the biggest cards
  * and passes columns and rows to the CSS. The card size itself is calculated in CSS.
- * @param observer - Stopped as soon as the game page is left.
+ * @param observer - Stopped as soon as the game page is left (board no longer in the DOM).
  */
 function updateBoardLayout(observer: ResizeObserver): void {
   const areaElement = document.getElementById('board-area');
   const board = document.getElementById('board');
   if (!areaElement || !board || !state.boardSize) {
-    observer.disconnect(); // the game page was left
+    observer.disconnect();
     return;
   }
   const columns = getBestColumns(state.boardSize, readBoardArea(areaElement, board));
@@ -90,7 +107,7 @@ function readBoardArea(areaElement: HTMLElement, board: HTMLElement): BoardArea 
  * @returns Number of columns.
  */
 function getBestColumns(cardCount: BoardSize, area: BoardArea): number {
-  const options = BOARD_COLUMN_OPTIONS[cardCount];
+  const options = boardColumnOptions[cardCount];
   const sizes = options.map((columns) => getCardSize(columns, cardCount / columns, area));
   return options[sizes.indexOf(Math.max(...sizes))];
 }
@@ -139,7 +156,7 @@ function getClickedCard(event: MouseEvent): Card | null {
 }
 
 /**
- * Evaluates the two face-up cards: keeps a pair open, otherwise turns them back after FLIP_DELAY.
+ * Evaluates the two face-up cards: keeps a pair open, otherwise turns them back after flipDelay.
  * @param onGameOver - Called when the last pair is found.
  */
 function resolveTurn(onGameOver: () => void): void {
@@ -160,12 +177,26 @@ function handleMatch(onGameOver: () => void): void {
   pair.forEach(renderCard);
   renderScore();
   if (isGameOver()) {
-    onGameOver();
+    finishGame(onGameOver);
   }
 }
 
 /**
- * Handles a miss: locks the board, turns the cards back after FLIP_DELAY and changes the player.
+ * Ends the game after gameEndDelay, so the last pair can be seen before the game over screen.
+ * Does nothing if the game page was left in the meantime.
+ * @param onGameOver - Shows the game over screen.
+ */
+function finishGame(onGameOver: () => void): void {
+  setBoardLock(true);
+  setTimeout(() => {
+    if (document.getElementById('board')) {
+      onGameOver();
+    }
+  }, gameEndDelay);
+}
+
+/**
+ * Handles a miss: locks the board, turns the cards back after flipDelay and changes the player.
  */
 function handleMismatch(): void {
   const pair = [...state.flippedCards];
@@ -175,17 +206,18 @@ function handleMismatch(): void {
     pair.forEach(renderCard);
     renderCurrentPlayer();
     setBoardLock(false);
-  }, FLIP_DELAY);
+  }, flipDelay);
 }
 
 /**
  * Shows or hides the front of a card on the board and marks found pairs.
+ * Does nothing if the game page was left in the meantime.
  * @param card - Card whose element is updated.
  */
 function renderCard(card: Card): void {
   const element = document.querySelector<HTMLElement>(`.card[data-id="${card.id}"]`);
   if (!element) {
-    return; // the game page was left in the meantime
+    return;
   }
   element.classList.toggle('is-flipped', card.isFlipped);
   element.classList.toggle('is-matched', card.isMatched);
@@ -201,11 +233,12 @@ function renderScore(): void {
 
 /**
  * Shows whose turn it is in the header.
+ * Does nothing if the game page was left in the meantime.
  */
 function renderCurrentPlayer(): void {
   const tag = document.getElementById('current-player');
   if (!tag) {
-    return; // the game page was left in the meantime
+    return;
   }
   tag.dataset.player = state.currentPlayer;
   tag.setAttribute('aria-label', state.currentPlayer);

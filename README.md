@@ -21,7 +21,7 @@ Die App ist für den Pfad `/memory-game/` gebaut (`base` in `vite.config.ts`).
 | **US2** Auswahl | Spieler Blau/Orange, Spielfeld 16/24/36 Karten, 4 Themes. Start ist erst möglich, wenn alles gewählt ist. |
 | **US3** Layouts | Das Theme ändert Farbschema, Schriften und die Motive der Karten. |
 | **US4** Spielfeld | Spielfeld in der gewählten Größe, Punktestand, aktueller Spieler und „Exit game“ über dem Spielfeld, Karten drehen sich mit 3D-Animation. |
-| **US5** Spielende | „Game over“ mit Endstand, nach 1,2 Sekunden Gewinner oder Unentschieden, Button zurück zum Start für eine neue Runde. |
+| **US5** Spielende | Das letzte Paar bleibt kurz sichtbar, dann „Game over“ mit Endstand und nach 3 Sekunden Gewinner oder Unentschieden, Button zurück zum Start für eine neue Runde. |
 
 ## Extras
 
@@ -32,7 +32,7 @@ Die App ist für den Pfad `/memory-game/` gebaut (`base` in `vite.config.ts`).
   - Gewählte Option wird mit einem gelben Pfeil animiert hervorgehoben, beim Hover erscheint eine Vorschau des Pfeils.
   - Eine Auswahl lässt sich durch erneutes Klicken wieder abwählen.
   - Die Leiste unten zeigt die Auswahl, die Quadrate an den Trennern erscheinen Schritt für Schritt mit jeder Auswahl.
-  - Vorschau-Bild je Theme. Solange kein Theme gewählt ist, wird die Vorschau grau und blass angezeigt, damit sie nicht wie eine Auswahl wirkt.
+  - Vorschau-Bild je Theme, wechselt schon beim Hover über ein Theme. Solange kein Theme gewählt ist, wird die Vorschau grau und blass angezeigt, damit sie nicht wie eine Auswahl wirkt.
 - **Responsive bis 280 px Breite:**
   - Große Überschriften wachsen mit der Fensterbreite (`fluid()`), bei 1440 px genau die Figma-Werte. Die Schrift wächst auch beim Zoomen mit.
   - Settings mit Container Queries: Die Spalten bleiben nebeneinander, solange es passt. Ist die rechte Spalte zu schmal, rutscht der Start-Button unter die Auswahl, und die Vorschau wird kleiner.

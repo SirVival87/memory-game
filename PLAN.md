@@ -9,7 +9,7 @@ Grundlage: Figma-Design „Memory“, Checkliste (User Stories 1–5), Coding-Ko
   - Dateinamen in kebab-case.
   - Funktionen höchstens 14 Zeilen lang, eine Aufgabe pro Funktion.
   - Semikolons, kein `any`, explizite Rückgabetypen.
-  - Benennung: camelCase für Funktionen, PascalCase für Typen und Interfaces, UPPER_CASE für Konstanten.
+  - Benennung: camelCase für Funktionen, PascalCase für Typen und Interfaces, UPPER_CASE nur für exportierte Konstanten, die mehrere Dateien teilen (z. B. `IMG_PATH`); Konstanten, die nur eine Datei braucht, stehen dort in camelCase.
   - 2 Leerzeichen Einrückung, TSDoc an jeder Funktion.
   - Keine Magic Numbers, HTML in Templates auslagern.
 - **Fonts:** Google Fonts nur lokal einbinden. Erledigt: Die Dateien liegen in `public/fonts`, die `@font-face`-Regeln in `src/styles/base/_fonts.scss`.
@@ -23,7 +23,7 @@ Grundlage: Figma-Design „Memory“, Checkliste (User Stories 1–5), Coding-Ko
 | Home | „It's play time.“ / „Ready to play?“, Play-Button (Controller-Icon kippt beim Hover), großer Controller unten links als Deko (gedreht −37°, 5 % Deckkraft) |
 | Settings | Game themes (4), Choose player (Blue/Orange), Board size (16/24/36), Vorschau-Bild je Theme, Leiste „Game theme / Player / Board size“ + Start |
 | Spielfeld | Punktestand Blue/Orange, „Current player“, „Exit game“ → Popup „Are you sure you want to quit the game?“ (Back to game / Exit game) |
-| Game over | „Game over“ + Final score, wechselt nach **1200ms** automatisch zu Winner oder Draw |
+| Game over | „Game over“ + Final score, wechselt nach **3000ms** automatisch zu Winner oder Draw |
 | Winner / Draw | Konfetti, „The winner is … PLAYER“ mit Spielfigur (Gaming: Pokal), Draw mit Waage, „Back to start“ |
 
 ## Schriften (lokal)
@@ -96,22 +96,28 @@ src/
   - Beim Start: `state.currentPlayer = state.player` (der gewählte Spieler beginnt).
   - Karten erzeugen: `boardSize / 2` Motive nehmen, verdoppeln, mit Fisher-Yates mischen.
   - Grid: 4×4, 6×4 oder 6×6.
-  - Klick → Karte umdrehen → Paar prüfen. Bei Treffer Punkt und der Spieler ist nochmal dran, sonst nach `FLIP_DELAY` zurückdrehen und Spieler wechseln.
+  - Klick → Karte umdrehen → Paar prüfen. Bei Treffer Punkt und der Spieler ist nochmal dran, sonst nach `flipDelay` (1000ms) zurückdrehen und Spieler wechseln.
   - `lockBoard` verhindert, dass während der Verzögerung eine dritte Karte umgedreht wird.
   - Kopfzeile aktualisieren, Exit-Popup als `<dialog>`.
 - [x] **Phase 6 – US5 Spielende:**
-  - Game over mit Endstand, nach `GAME_OVER_DELAY` (1200ms) Winner oder Draw zeigen.
+  - Game over mit Endstand, nach `gameOverDelay` (3000ms) Winner oder Draw zeigen. Nach dem letzten Paar wartet `gameEndDelay` (1500ms), damit man es noch sieht.
   - „Back to start“ setzt den State zurück.
 - [x] **Phase 7 – Widescreen und Responsive:** Breakpoint 1440px, langes Konfetti.
   - Ab 1440px: Inhalt bleibt 1440px breit und mittig, Konfetti-Streifen `confetti-long.svg` über `<picture>` auf voller Breite.
   - Große Überschriften wachsen mit der Fensterbreite (`fluid()` in `_functions.scss`), bei 1440px genau die Figma-Werte.
   - Settings: Spalten bleiben nebeneinander, die rechte füllt den Platz neben den Optionen und ist genau so hoch wie sie (`container-type: size`). Ist sie schmaler als 660px, rutscht der Start-Button per Container Query unter die Auswahl, die Vorschau schrumpft in den Restplatz. Erst wenn der Inhalt schmaler als Optionen + 40 + 360px ist, stehen die Spalten untereinander (`@container settings`).
-  - Spielfeld füllt den Platz unter der Kopfzeile: game.ts wählt die Spaltenzahl mit den größten Karten (BOARD_COLUMN_OPTIONS, Figma-Layout zuerst), CSS rechnet die Kartengröße mit cqw/cqh und deckelt bei Figma-Größe (120px bzw. 100px). Seitenverhältnis der Karten pro Theme (--card-ratio).
+  - Spielfeld füllt den Platz unter der Kopfzeile: game.ts wählt die Spaltenzahl mit den größten Karten (`boardColumnOptions`, Figma-Layout zuerst), CSS rechnet die Kartengröße mit cqw/cqh und deckelt bei Figma-Größe (120px bzw. 100px). Seitenverhältnis der Karten pro Theme (--card-ratio).
   - Smartphone (≤ 600px): 16px Rand, Exit-Button nur mit Icon, kleineres Popup und Result.
 - [x] **Phase 8 – Abgabe:** Konventionen prüfen, Checkliste abhaken, Extras im README nennen (z. B. 4 Themes, Hover-Animationen).
-  - Konventionen geprüft: alle Funktionen ≤ 14 Zeilen, Rückgabetypen, TSDoc, kein `any`. Magic Number in `createDeck()` durch `CARDS_PER_PAIR` ersetzt, Spielseite hat eine `<h1>` für Screenreader.
+  - Konventionen geprüft: alle Funktionen ≤ 14 Zeilen, Rückgabetypen, TSDoc, kein `any`. Spielseite hat eine `<h1>` für Screenreader.
   - User Stories 1–5 im Browser mit einem kompletten Spiel geprüft.
   - README mit Extras und bewussten Abweichungen.
+- [x] **Phase 9 – Mentor-Feedback:**
+  - Vorschau-Bild wechselt schon beim Hover über ein Theme, die Bilder werden vorgeladen.
+  - Keine Verschiebung mehr: Die Leiste reserviert für jeden Eintrag die Breite seines breitesten Textes, die Kopfzeile im Spiel ist ein Grid mit fester Mitte, die Ziffern sind gleich breit (`tabular-nums`).
+  - Spielende entschleunigt: letztes Paar 1,5 s sichtbar, „Game over“ 3 s.
+  - Konstanten nur noch global, wenn mehrere Dateien sie brauchen (`IMG_PATH`); alle anderen lokal in camelCase. Die 2 für ein Paar steht direkt in der Formel mit sprechendem Namen (`pairCount = boardSize / 2` in `createDeck()`, lokale Konstante `cardsPerTurn = 2` in `isTurnComplete()`).
+  - `motif` heißt jetzt `motifNumber`: gespeichert ist die Nummer des Motivs (Bild auf der Kartenvorderseite, 1–18), erklärt im TSDoc von `Card`. Inline-Kommentare in TS entfernt bzw. ins TSDoc übernommen.
 
 ## Tipps
 

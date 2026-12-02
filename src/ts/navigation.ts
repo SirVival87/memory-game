@@ -10,16 +10,19 @@ import { getGameTemplate } from './templates/game-template';
 import { getWinnerTemplate, getDrawTemplate, getGameOverTemplate } from './templates/result-template';
 import { initGame } from './game';
 import { resetState } from './state';
-import { GAME_OVER_DELAY } from './constants';
 
-const APP = document.getElementById('app');
+/** Main container of the page, every screen is rendered into it. */
+const app = document.getElementById('app');
+
+/** Time in ms the "Game over" screen with the final score is shown before the winner appears. */
+const gameOverDelay = 4000;
 
 /**
  * Inserts the home page template into the main container.
  */
 export function renderHome(): void {
-  if (APP) {
-    APP.innerHTML = getHomeTemplate();
+  if (app) {
+    app.innerHTML = getHomeTemplate();
   }
   addPlayButtonListener();
 }
@@ -38,8 +41,8 @@ function addPlayButtonListener(): void {
  * Inserts the settings page into the main container. Start opens the game board.
  */
 export function renderSettings(): void {
-  if (APP) {
-    APP.innerHTML = getSettingsTemplate();
+  if (app) {
+    app.innerHTML = getSettingsTemplate();
   }
   initSettings(startGame);
 }
@@ -56,8 +59,8 @@ function startGame(): void {
  * Inserts the game page into the main container and connects cards, header and exit dialog.
  */
 export function renderGame(): void {
-  if (APP) {
-    APP.innerHTML = getGameTemplate();
+  if (app) {
+    app.innerHTML = getGameTemplate();
   }
   initGame(leaveGame, renderResult);
 }
@@ -72,13 +75,13 @@ function leaveGame(): void {
 }
 
 /**
- * Shows the game over screen with the final score, then the winner or draw after GAME_OVER_DELAY.
+ * Shows the game over screen with the final score, then the winner or draw after gameOverDelay.
  */
 export function renderResult(): void {
-  if (APP) {
-    APP.innerHTML = getGameOverTemplate();
+  if (app) {
+    app.innerHTML = getGameOverTemplate();
   }
-  setTimeout(renderWinner, GAME_OVER_DELAY);
+  setTimeout(renderWinner, gameOverDelay);
 }
 
 /**
@@ -86,8 +89,8 @@ export function renderResult(): void {
  */
 function renderWinner(): void {
   const winner = getWinner();
-  if (APP) {
-    APP.innerHTML = winner ? getWinnerTemplate(winner) : getDrawTemplate();
+  if (app) {
+    app.innerHTML = winner ? getWinnerTemplate(winner) : getDrawTemplate();
   }
   addBackToStartListener();
 }

@@ -15,8 +15,11 @@ export type BoardSize = 16 | 24 | 36;
 export interface Card {
   /** Unique id, differs for the two cards of a pair. */
   id: number;
-  /** Image number (1–18), equal for the two cards of a pair. */
-  motif: number;
+  /**
+   * Number of the card's motif, i.e. the picture on its front, from 1 to 18
+   * (file card-01.svg … card-18.svg of the theme). Both cards of a pair have the same motif number.
+   */
+  motifNumber: number;
   /** True while the card shows its front. */
   isFlipped: boolean;
   /** True once the pair has been found. */

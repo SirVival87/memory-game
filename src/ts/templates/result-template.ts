@@ -2,10 +2,13 @@
  * HTML templates for game over, winner and draw.
  */
 
-import { IMG_PATH, WIDESCREEN_MIN_WIDTH } from '../constants';
+import { IMG_PATH } from '../constants';
 import { state } from '../state';
 import type { Player } from '../types';
 import { getScoreboardTemplate } from './game-template';
+
+/** Viewport width in px from which the long confetti strip is used (Figma note, same as $breakpoint-widescreen). */
+const widescreenMinWidth = 1440;
 
 /**
  * Returns the HTML of the game over screen: headline and final score.
@@ -78,7 +81,7 @@ function getConfettiTemplate(): string {
   }
   return `
     <picture>
-      <source media="(min-width: ${WIDESCREEN_MIN_WIDTH}px)" srcset="${IMG_PATH}illustrations/confetti-long.svg">
+      <source media="(min-width: ${widescreenMinWidth}px)" srcset="${IMG_PATH}illustrations/confetti-long.svg">
       <img class="result__confetti" src="${IMG_PATH}illustrations/confetti.svg" alt="">
     </picture>
   `;

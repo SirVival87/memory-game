@@ -11,6 +11,7 @@
   background-color: $color-white;
   font-size: px-to-rem(24);
   font-weight: 700;
+  font-variant-numeric: tabular-nums; // alle Ziffern gleich breit: die Box zuckt nicht, wenn sich die Zahl ändert
 
   &__score {
     display: flex;

@@ -167,7 +167,7 @@ $stack-width: $options-width + 40 + $summary-min-width; // darunter: Spalten unt
     display: flex;
     align-items: center;
     justify-content: space-between; // Einträge verteilen sich, Breite bleibt fest
-    gap: px-to-rem(16);
+    gap: px-to-rem(12);             // 12 statt 16: so passen die drei reservierten Breiten in 660px
     width: 100%; // so breit wie die rechte Spalte …
     max-width: px-to-rem($bar-width); // … aber höchstens 660px wie in Figma
     min-height: px-to-rem(81);
@@ -188,22 +188,40 @@ $stack-width: $options-width + 40 + $summary-min-width; // darunter: Spalten unt
     }
   }
 
+  // Jeder Eintrag ist so breit wie sein breitester möglicher Text: Alle möglichen Texte liegen unsichtbar
+  // (settings__bar-reserve, legt settings.ts an) in derselben Grid-Zelle wie der sichtbare Text.
+  // So bleiben Einträge und Trenner stehen, wenn sich die Auswahl ändert.
   &__bar-item {
+    display: grid;
+    justify-items: center;
     font-size: px-to-rem(20);
     white-space: nowrap; // Texte nicht umbrechen
 
     // Schmale Leiste: jeder Eintrag bekommt ein Drittel der Breite, lange Texte brechen darin um.
-    // So bleiben alle drei Einträge mit den Trennern in einer Zeile.
+    // So bleiben alle drei Einträge mit den Trennern in einer Zeile. Die Platzhalter braucht es hier nicht.
     @container (width < #{px-to-rem($bar-width)}) {
       flex: 1 1 0;
       min-width: 0; // erlaubt Flex-Elementen, schmaler als ihr Text zu werden
       white-space: normal;
       text-align: center;
+
+      .settings__bar-reserve {
+        display: none;
+      }
     }
 
     @include mobile {
       font-size: px-to-rem(14);
     }
+  }
+
+  &__bar-text {
+    grid-area: 1 / 1;
+  }
+
+  &__bar-reserve {
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
 
   // Gelber Trenner zwischen den Einträgen (56 × 4 px, um 19.33° geneigt)

@@ -2,15 +2,18 @@
  * Event handling of the settings page: store the selection, swap the preview, enable the start button.
  */
 
-import { IMG_PATH, SETTINGS_COUNT } from './constants';
+import { IMG_PATH } from './constants';
 import { state } from './state';
 import type { BoardSize, Player, Theme } from './types';
 
 /** Name of a settings group, equals the name attribute of its radio buttons. */
 type SettingName = 'theme' | 'player' | 'boardSize';
 
+/** Number of settings groups (theme, player, board size) that must be chosen before the game can start. */
+const settingsCount = 3;
+
 /** Text shown in the bar for each theme. */
-const THEME_LABELS: Record<Theme, string> = {
+const themeLabels: Record<Theme, string> = {
   'code-vibes': 'Code vibes theme',
   'gaming': 'Gaming theme',
   'da-projects': 'DA Projects theme',
@@ -18,30 +21,34 @@ const THEME_LABELS: Record<Theme, string> = {
 };
 
 /** Text shown in the bar for each player. */
-const PLAYER_LABELS: Record<Player, string> = {
+const playerLabels: Record<Player, string> = {
   blue: 'Blue Player',
   orange: 'Orange Player',
 };
 
+/** All board sizes, used to find the longest bar text. */
+const boardSizes: BoardSize[] = [16, 24, 36];
+
 /** Text shown in the bar while nothing is chosen in a group. */
-const BAR_PLACEHOLDERS: Record<SettingName, string> = {
+const barPlaceholders: Record<SettingName, string> = {
   theme: 'Game theme',
   player: 'Player',
   boardSize: 'Board size',
 };
 
 /** Id of the bar entry for each group. */
-const BAR_IDS: Record<SettingName, string> = {
+const barIds: Record<SettingName, string> = {
   theme: 'bar-theme',
   player: 'bar-player',
   boardSize: 'bar-board-size',
 };
 
 /** Theme whose preview is shown while no theme is chosen. */
-const DEFAULT_PREVIEW: Theme = 'code-vibes';
+const defaultPreview: Theme = 'code-vibes';
 
 /**
- * Connects the settings form: clicks select or deselect options, submit starts the game.
+ * Connects the settings form: clicks select or deselect options, hovering a theme shows its preview,
+ * submit starts the game.
  * @param onStart - Called when the start button is clicked and all settings are chosen.
  */
 export function initSettings(onStart: () => void): void {
@@ -49,10 +56,13 @@ export function initSettings(onStart: () => void): void {
   form.addEventListener('click', handleOptionClick);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (countSelections() === SETTINGS_COUNT) {
+    if (countSelections() === settingsCount) {
       onStart();
     }
   });
+  addPreviewHover();
+  preloadPreviews();
+  reserveBarWidths();
   updateSettingsView();
 }
 
@@ -120,9 +130,18 @@ function updateSettingsView(): void {
  * Writes the current selection into the bar, or the placeholder if a group is not chosen.
  */
 function updateBar(): void {
-  setBarText('theme', state.theme ? THEME_LABELS[state.theme] : null);
-  setBarText('player', state.player ? PLAYER_LABELS[state.player] : null);
-  setBarText('boardSize', state.boardSize ? `Board-${state.boardSize} Cards` : null);
+  setBarText('theme', state.theme ? themeLabels[state.theme] : null);
+  setBarText('player', state.player ? playerLabels[state.player] : null);
+  setBarText('boardSize', state.boardSize ? getBoardLabel(state.boardSize) : null);
+}
+
+/**
+ * Builds the bar text for a board size.
+ * @param boardSize - Number of cards.
+ * @returns Text like "Board-16 Cards".
+ */
+function getBoardLabel(boardSize: BoardSize): string {
+  return `Board-${boardSize} Cards`;
 }
 
 /**
@@ -131,8 +150,58 @@ function updateBar(): void {
  * @param text - Text to show, or null for the placeholder.
  */
 function setBarText(name: SettingName, text: string | null): void {
-  const entry = document.getElementById(BAR_IDS[name]) as HTMLElement;
-  entry.textContent = text ?? BAR_PLACEHOLDERS[name];
+  const entry = document.querySelector(`#${barIds[name]} .settings__bar-text`) as HTMLElement;
+  entry.textContent = text ?? barPlaceholders[name];
+}
+
+/**
+ * Puts every possible text of a bar entry invisibly into the entry. All texts lie on top of each other
+ * (see .settings__bar-item in the SCSS), so the entry is as wide as its widest text and entries
+ * and dividers stay in place when the selection changes.
+ */
+function reserveBarWidths(): void {
+  const texts: Record<SettingName, string[]> = {
+    theme: Object.values(themeLabels),
+    player: Object.values(playerLabels),
+    boardSize: boardSizes.map(getBoardLabel),
+  };
+  (Object.keys(texts) as SettingName[]).forEach((name) => {
+    const entry = document.getElementById(barIds[name]) as HTMLElement;
+    [...texts[name], barPlaceholders[name]].forEach((text) => entry.append(createReserveText(text)));
+  });
+}
+
+/**
+ * Creates an invisible text that only reserves its width in a bar entry.
+ * @param text - Possible text of the entry.
+ * @returns Hidden span element.
+ */
+function createReserveText(text: string): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = 'settings__bar-reserve';
+  span.ariaHidden = 'true';
+  span.textContent = text;
+  return span;
+}
+
+/**
+ * Shows the preview of a theme while the mouse is on its option, and the chosen theme again afterwards.
+ */
+function addPreviewHover(): void {
+  document.querySelectorAll<HTMLInputElement>('input[name="theme"]').forEach((input) => {
+    const option = input.closest('.radio') as HTMLElement;
+    option.addEventListener('mouseenter', () => setPreview(input.value as Theme, false));
+    option.addEventListener('mouseleave', updatePreview);
+  });
+}
+
+/**
+ * Loads all preview images in advance, so they appear at once on hover.
+ */
+function preloadPreviews(): void {
+  (Object.keys(themeLabels) as Theme[]).forEach((theme) => {
+    new Image().src = getPreviewPath(theme);
+  });
 }
 
 /**
@@ -140,9 +209,27 @@ function setBarText(name: SettingName, text: string | null): void {
  * is shown dimmed, so it does not look like a selection.
  */
 function updatePreview(): void {
+  setPreview(state.theme ?? defaultPreview, state.theme === null);
+}
+
+/**
+ * Sets the preview image.
+ * @param theme - Theme whose preview is shown.
+ * @param isPlaceholder - True to show it dimmed.
+ */
+function setPreview(theme: Theme, isPlaceholder: boolean): void {
   const preview = document.getElementById('settings-preview') as HTMLImageElement;
-  preview.src = `${IMG_PATH}previews/${state.theme ?? DEFAULT_PREVIEW}.png`;
-  preview.classList.toggle('settings__preview--placeholder', state.theme === null);
+  preview.src = getPreviewPath(theme);
+  preview.classList.toggle('settings__preview--placeholder', isPlaceholder);
+}
+
+/**
+ * Builds the path of a preview image.
+ * @param theme - Theme of the preview.
+ * @returns Path like ".../previews/gaming.png".
+ */
+function getPreviewPath(theme: Theme): string {
+  return `${IMG_PATH}previews/${theme}.png`;
 }
 
 /**
@@ -154,12 +241,12 @@ function updateProgress(): void {
     divider.classList.toggle('settings__divider--active', index < count);
   });
   const startButton = document.querySelector('.button--start') as HTMLButtonElement;
-  startButton.disabled = count < SETTINGS_COUNT;
+  startButton.disabled = count < settingsCount;
 }
 
 /**
  * Counts how many settings groups are chosen.
- * @returns Number between 0 and SETTINGS_COUNT.
+ * @returns Number between 0 and settingsCount.
  */
 function countSelections(): number {
   return [state.theme, state.player, state.boardSize].filter((value) => value !== null).length;

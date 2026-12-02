@@ -7,8 +7,6 @@ import { state } from '../state';
 import type { Card, Player } from '../types';
 import { getExitDialogTemplate } from './popup-template';
 
-/** Digits of the motif number in the file name, e.g. card-07.svg. */
-const FILE_NUMBER_DIGITS = 2;
 
 /**
  * Returns the HTML of the game page: header, board and exit dialog.
@@ -101,18 +99,20 @@ function getCardTemplate(card: Card): string {
     <button class="card" type="button" data-id="${card.id}" aria-label="Memory card">
       <span class="card__inner">
         <img class="card__face card__face--back" src="${IMG_PATH}themes/${state.theme}/card-back.svg" alt="">
-        <img class="card__face card__face--front" src="${getCardImage(card.motif)}" alt="">
+        <img class="card__face card__face--front" src="${getCardImage(card.motifNumber)}" alt="">
       </span>
     </button>
   `;
 }
 
 /**
- * Builds the image path of a motif for the chosen theme.
- * @param motif - Motif number between 1 and CARD_MOTIF_COUNT.
+ * Builds the image path of a card motif for the chosen theme.
+ * The number in the file name always has fileNumberDigits digits (card-07.svg).
+ * @param motifNumber - Motif number between 1 and 18.
  * @returns Path like ".../themes/gaming/card-07.svg".
  */
-function getCardImage(motif: number): string {
-  const number = String(motif).padStart(FILE_NUMBER_DIGITS, '0');
+function getCardImage(motifNumber: number): string {
+  const fileNumberDigits = 2;
+  const number = String(motifNumber).padStart(fileNumberDigits, '0');
   return `${IMG_PATH}themes/${state.theme}/card-${number}.svg`;
 }
