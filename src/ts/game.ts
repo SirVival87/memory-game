@@ -14,6 +14,7 @@ import {
   setBoardLock,
 } from './game-logic';
 import { state } from './state';
+import { preloadWinnerImage } from './templates/result-template';
 import type { BoardSize, Card } from './types';
 
 /** Time in ms before two non-matching cards are turned back. */
@@ -54,6 +55,7 @@ export function initGame(onExit: () => void, onGameOver: () => void): void {
   watchBoardArea();
   renderScore();
   renderCurrentPlayer();
+  preloadWinnerImage();
 }
 
 /**

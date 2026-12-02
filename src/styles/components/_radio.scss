@@ -35,7 +35,9 @@ $radio-arrow-duration: 200ms; // Dauer, in der die Linie wächst bzw. schrumpft
     cursor: pointer;
   }
 
-  &__input:checked {
+  // Punkt im Kreis bei Auswahl und als Vorschau beim Hover (nicht direkt nach dem Abwählen)
+  &__input:checked,
+  &:not(&--deselected):hover &__input {
     background: radial-gradient(currentColor 0 35%, transparent 40%);
   }
 

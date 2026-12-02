@@ -11,7 +11,21 @@
   background-color: $color-white;
   font-size: px-to-rem(24);
   font-weight: 700;
-  font-variant-numeric: tabular-nums; // alle Ziffern gleich breit: die Box zuckt nicht, wenn sich die Zahl ändert
+  font-variant-numeric: tabular-nums; // gleich breite Ziffern, wo die Schrift sie anbietet
+
+  // Zahl und alle möglichen Punktestände liegen in derselben Grid-Zelle übereinander:
+  // Die Zelle ist so breit wie die breiteste Zahl, die Box zuckt nicht, wenn sich die Zahl ändert.
+  &__count {
+    display: grid;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &__reserve {
+    visibility: hidden;
+  }
 
   &__score {
     display: flex;

@@ -10,6 +10,19 @@ import { getScoreboardTemplate } from './game-template';
 /** Viewport width in px from which the long confetti strip is used (Figma note, same as $breakpoint-widescreen). */
 const widescreenMinWidth = 1440;
 
+/** Path of the trophy on the winner screen of the gaming theme. */
+const trophyPath = `${IMG_PATH}illustrations/trophy.png`;
+
+/**
+ * Loads the trophy in advance when the gaming theme is played. It is the largest image of the game
+ * and would otherwise appear a moment after the winner text.
+ */
+export function preloadWinnerImage(): void {
+  if (state.theme === 'gaming') {
+    new Image().src = trophyPath;
+  }
+}
+
 /**
  * Returns the HTML of the game over screen: headline and final score.
  * @returns HTML string for the main container.
@@ -94,7 +107,7 @@ function getConfettiTemplate(): string {
  */
 function getWinnerIconTemplate(winner: Player): string {
   if (state.theme === 'gaming') {
-    return `<img class="result__trophy" src="${IMG_PATH}illustrations/trophy.png" alt="">`;
+    return `<img class="result__trophy" src="${trophyPath}" alt="">`;
   }
   return `
     <span class="result__figure">

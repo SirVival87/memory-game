@@ -69,9 +69,27 @@ function getScoreTemplate(player: Player): string {
     <span class="scoreboard__score scoreboard__score--${player}" aria-label="${player} score">
       <span class="scoreboard__icon" aria-hidden="true"></span>
       <span class="scoreboard__name">${player}</span>
-      <span id="score-${player}">${state.scores[player]}</span>
+      <span class="scoreboard__count">
+        <span id="score-${player}">${state.scores[player]}</span>
+        ${getScoreReserveTemplate()}
+      </span>
     </span>
   `;
+}
+
+/**
+ * Returns every score that is possible on the chosen board as invisible text. All numbers lie on top of
+ * the real score (see .scoreboard__count in the SCSS), so the box is as wide as its widest number and
+ * nothing moves when a score changes. Most theme fonts have digits of different widths.
+ * @returns HTML string of the hidden numbers, from 0 up to the number of pairs.
+ */
+function getScoreReserveTemplate(): string {
+  const pairCount = (state.boardSize ?? 0) / 2;
+  let html = '';
+  for (let score = 0; score <= pairCount; score++) {
+    html += `<span class="scoreboard__reserve" aria-hidden="true">${score}</span>`;
+  }
+  return html;
 }
 
 /**
