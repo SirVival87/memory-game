@@ -100,7 +100,7 @@ src/
   - `lockBoard` verhindert, dass während der Verzögerung eine dritte Karte umgedreht wird.
   - Kopfzeile aktualisieren, Exit-Popup als `<dialog>`.
 - [x] **Phase 6 – US5 Spielende:**
-  - Game over mit Endstand, nach `gameOverDelay` (3000ms) Winner oder Draw zeigen. Nach dem letzten Paar wartet `gameEndDelay` (1500ms), damit man es noch sieht.
+  - Game over mit Endstand, nach `gameOverDelay` (3000ms) Winner oder Draw zeigen. Nach dem letzten Paar wartet `gameEndDelay` (2000ms), damit man es noch sieht.
   - „Back to start“ setzt den State zurück.
 - [x] **Phase 7 – Widescreen und Responsive:** Breakpoint 1440px, langes Konfetti.
   - Ab 1440px: Inhalt bleibt 1440px breit und mittig, Konfetti-Streifen `confetti-long.svg` über `<picture>` auf voller Breite.
@@ -113,9 +113,10 @@ src/
   - User Stories 1–5 im Browser mit einem kompletten Spiel geprüft.
   - README mit Extras und bewussten Abweichungen.
 - [x] **Phase 9 – Mentor-Feedback:**
-  - Vorschau-Bild wechselt schon beim Hover über ein Theme, die Bilder werden vorgeladen.
-  - Keine Verschiebung mehr: Die Leiste reserviert für jeden Eintrag die Breite seines breitesten Textes, die Kopfzeile im Spiel ist ein Grid mit fester Mitte, die Ziffern sind gleich breit (`tabular-nums`).
-  - Spielende entschleunigt: letztes Paar 1,5 s sichtbar, „Game over“ 3 s.
+  - Vorschau-Bild wechselt schon beim Hover über ein Theme, die Bilder werden vorgeladen. Beim Hover erscheint auch der Punkt im Radio.
+  - Pokal (Gaming-Gewinner) wird beim Spielstart vorgeladen (`preloadWinnerImage()`), damit er zusammen mit dem Text erscheint.
+  - Keine Verschiebung mehr: Die Leiste reserviert für jeden Eintrag die Breite seines breitesten Textes, die Kopfzeile im Spiel ist ein Grid mit fester Mitte. Der Punktestand reserviert die Breite aller möglichen Zahlen (0 bis Anzahl der Paare, unsichtbar in derselben Grid-Zelle), weil die meisten Theme-Schriften keine gleich breiten Ziffern haben (`tabular-nums` greift dort nicht).
+  - Spielende entschleunigt: letztes Paar 2 s sichtbar (`gameEndDelay`), „Game over“ 3 s.
   - Konstanten nur noch global, wenn mehrere Dateien sie brauchen (`IMG_PATH`); alle anderen lokal in camelCase. Die 2 für ein Paar steht direkt in der Formel mit sprechendem Namen (`pairCount = boardSize / 2` in `createDeck()`, lokale Konstante `cardsPerTurn = 2` in `isTurnComplete()`).
   - `motif` heißt jetzt `motifNumber`: gespeichert ist die Nummer des Motivs (Bild auf der Kartenvorderseite, 1–18), erklärt im TSDoc von `Card`. Inline-Kommentare in TS entfernt bzw. ins TSDoc übernommen.
 

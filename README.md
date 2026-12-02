@@ -29,7 +29,7 @@ Die App ist für den Pfad `/memory-game/` gebaut (`base` in `vite.config.ts`).
 - **Unentschieden-Screen** („It's a draw“) mit Waage zusätzlich zum Gewinner-Screen.
 - **Exit-Popup** als `<dialog>` mit Rückfrage, Texte und Buttons je Theme wie in Figma.
 - **Settings:**
-  - Gewählte Option wird mit einem gelben Pfeil animiert hervorgehoben, beim Hover erscheint eine Vorschau des Pfeils.
+  - Gewählte Option wird mit einem gelben Pfeil animiert hervorgehoben, beim Hover erscheinen Punkt und Pfeil als Vorschau.
   - Eine Auswahl lässt sich durch erneutes Klicken wieder abwählen.
   - Die Leiste unten zeigt die Auswahl, die Quadrate an den Trennern erscheinen Schritt für Schritt mit jeder Auswahl.
   - Vorschau-Bild je Theme, wechselt schon beim Hover über ein Theme. Solange kein Theme gewählt ist, wird die Vorschau grau und blass angezeigt, damit sie nicht wie eine Auswahl wirkt.
@@ -38,6 +38,7 @@ Die App ist für den Pfad `/memory-game/` gebaut (`base` in `vite.config.ts`).
   - Settings mit Container Queries: Die Spalten bleiben nebeneinander, solange es passt. Ist die rechte Spalte zu schmal, rutscht der Start-Button unter die Auswahl, und die Vorschau wird kleiner.
   - Das Spielfeld füllt den Platz unter der Kopfzeile: Die Spaltenzahl mit den größten Karten wird berechnet (z. B. 4 × 9 statt 6 × 6 auf dem Handy), die Kartengröße passt sich Breite und Höhe an und ist höchstens so groß wie in Figma.
 - **Widescreen ab 1440 px:** Inhalt bleibt 1440 px breit und mittig, Hintergrund und der lange Konfettistreifen gehen über die volle Breite.
+- **Keine Verschiebungen im Layout:** Die Leiste in den Settings und der Punktestand im Spiel reservieren die Breite ihres längsten möglichen Inhalts, die Kopfzeile im Spiel hat eine feste Mitte. Vorschaubilder und der Pokal werden vorgeladen, damit sie ohne Verzögerung erscheinen.
 - **Barrierefreiheit:** Labels für Buttons ohne sichtbaren Text, Überschrift für Screenreader auf der Spielseite, Fieldsets mit Legend in den Settings.
 - **Schriften lokal** eingebunden (kein Google-Fonts-CDN).
 
