@@ -21,7 +21,7 @@ Die App ist für den Pfad `/memory-game/` gebaut (`base` in `vite.config.ts`).
 | **US2** Auswahl | Spieler Blau/Orange, Spielfeld 16/24/36 Karten, 4 Themes. Start ist erst möglich, wenn alles gewählt ist. |
 | **US3** Layouts | Das Theme ändert Farbschema, Schriften und die Motive der Karten. |
 | **US4** Spielfeld | Spielfeld in der gewählten Größe, Punktestand, aktueller Spieler und „Exit game“ über dem Spielfeld, Karten drehen sich mit 3D-Animation. |
-| **US5** Spielende | Das letzte Paar bleibt kurz sichtbar, dann „Game over“ mit Endstand und nach 3 Sekunden Gewinner oder Unentschieden, Button zurück zum Start für eine neue Runde. |
+| **US5** Spielende | Das letzte Paar bleibt kurz sichtbar, dann „Game over“ mit Endstand und nach 4 Sekunden Gewinner oder Unentschieden, Button zurück zum Start für eine neue Runde. |
 
 ## Extras
 
